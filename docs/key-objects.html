@@ -39,7 +39,15 @@
   .kicker{margin:0 0 .9rem;font:600 .74rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   h1{margin:0 0 .7rem;font-size:clamp(2rem,5.2vw,3.2rem);line-height:1.06;letter-spacing:-.025em;font-weight:650}
   .lede{margin:0;max-width:62ch;font-size:clamp(1rem,1.5vw,1.14rem);color:#3f4653}
-  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0 0;padding:0}
+  .statusbar{display:inline-flex;flex-wrap:wrap;margin:1.5rem 0 0;background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+  .statusbar-item{display:flex;align-items:center;gap:.55rem;padding:.58rem .95rem;font-size:.9rem;line-height:1.2}
+  .statusbar-item + .statusbar-item{border-left:1px solid var(--rule)}
+  .statusbar .k{font:600 .68rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .statusbar .v{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;color:var(--ink)}
+  .statusbar .v::before{content:"";width:.5rem;height:.5rem;border-radius:50%;flex:none}
+  .v-wip::before{background:#b8860b}
+  .v-ok::before{background:#0b8a6f}
+  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 0;padding:0}
   .chips li{font:500 .78rem/1 var(--mono);color:var(--accent);background:var(--accent-soft);border:1px solid #cfe3dd;border-radius:999px;padding:.45rem .8rem}
 
   /* ---------- layout ---------- */
@@ -158,6 +166,10 @@
     <p class="kicker">Архитектура ПО · Моя формализация</p>
     <h1>Ключевые объекты кода</h1>
     <p class="lede">Десять объектов, на которых держится архитектура. По ним планируется задача, строится UML и распределяется основное внимание на ревью. Всё остальное в коде — детали их реализации.</p>
+    <div class="statusbar" role="note" aria-label="Статус документа">
+      <span class="statusbar-item"><span class="k">Статус</span><span class="v v-wip">в проработке</span></span>
+      <span class="statusbar-item"><span class="k">Применение</span><span class="v v-ok">применяется</span></span>
+    </div>
     <ul class="chips">
       <li>10 объектов</li>
       <li>C# · примеры</li>
