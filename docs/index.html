@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архитектурные заметки — оглавление</title>
+<meta name="description" content="Рабочие конспекты по архитектуре кода и методологии разработки: ключевые объекты кода и семь этапов разработки с контуром кайдзен.">
+<style>
+  :root{
+    --paper:#faf9f6;
+    --panel:#ffffff;
+    --ink:#15181d;
+    --muted:#6b7280;
+    --rule:#e5e3dd;
+    --accent:#0b5d4e;
+    --accent-soft:#e7f1ee;
+    --mono:"JetBrains Mono",Consolas,"Cascadia Mono","SF Mono",ui-monospace,monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+
+  .masthead{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#ffffff 0%,var(--paper) 100%)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+  .masthead .wrap{padding-top:clamp(2.6rem,5vw,4.4rem);padding-bottom:clamp(1.8rem,3vw,2.6rem)}
+  .kicker{margin:0 0 .9rem;font:600 .74rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{margin:0 0 .7rem;font-size:clamp(2rem,5.2vw,3.1rem);line-height:1.06;letter-spacing:-.025em;font-weight:650}
+  .lede{margin:0;max-width:60ch;font-size:clamp(1rem,1.5vw,1.12rem);color:#3f4653}
+
+  main{padding:clamp(2rem,4vw,3.2rem) 0 0}
+  .section-title{margin:0 0 1.1rem;font:600 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  .cards{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+  @media (min-width:760px){ .cards{grid-template-columns:1fr 1fr;gap:1.2rem} }
+
+  .card{
+    position:relative;display:flex;flex-direction:column;height:100%;
+    padding:1.5rem 1.6rem 1.35rem;background:var(--panel);
+    border:1px solid var(--rule);border-radius:14px;
+    text-decoration:none;color:inherit;
+    transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{border-color:#bcd5ce;transform:translateY(-2px);box-shadow:0 10px 24px -18px rgba(15,40,34,.55)}
+  .card-kicker{font:600 .72rem/1 var(--mono);letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+  .card h2{margin:.55rem 0 .5rem;font-size:1.32rem;line-height:1.2;letter-spacing:-.015em}
+  .card p{margin:0;color:#3f4653;font-size:.96rem}
+  .tags{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 0;padding:0}
+  .tags li{font:500 .74rem/1 var(--mono);color:#4a5260;background:#f3f1ea;border-radius:999px;padding:.32rem .6rem}
+  .card-go{margin-top:auto;padding-top:1.1rem;font:600 .86rem/1 var(--sans);color:var(--accent);display:flex;align-items:center;gap:.4rem}
+  .card-go span{transition:transform .18s ease}
+  .card:hover .card-go span{transform:translateX(3px)}
+
+  footer.wrap{margin-top:clamp(2.4rem,5vw,3.6rem);padding:1.4rem 0 3.4rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.88rem}
+  footer p{margin:0 0 .5rem}
+  footer p:last-child{margin-bottom:0}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .card{transition:none}
+    .card:hover{transform:none;box-shadow:none}
+  }
+  @media print{
+    body{background:#fff}
+    .card{break-inside:avoid;box-shadow:none}
+    footer{padding-bottom:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">Архитектура ПО · Моя формализация</p>
+    <h1>Архитектурные заметки</h1>
+    <p class="lede">Рабочие конспекты по архитектуре кода и методологии разработки. Каждый материал — отдельная самодостаточная страница: открывается локально, без интернета и сборки.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 class="section-title">Материалы</h2>
+
+  <ul class="cards">
+    <li>
+      <a class="card" href="key-objects.html">
+        <span class="card-kicker">Код · объектная модель</span>
+        <h2>Ключевые объекты кода</h2>
+        <p>Десять объектов, на которых держится архитектура: по ним планируется задача, строится UML и распределяется основное внимание на ревью. Назначение, диаграммы, слой и пример кода для каждого.</p>
+        <ul class="tags">
+          <li>Use Case</li><li>Entity</li><li>ValueObject</li><li>Storage</li><li>+6</li>
+        </ul>
+        <span class="card-go">Открыть раздел <span>→</span></span>
+      </a>
+    </li>
+
+    <li>
+      <a class="card" href="methodology.html">
+        <span class="card-kicker">Процесс · методология</span>
+        <h2>Семь этапов разработки с контуром кайдзен</h2>
+        <p>Один поток от идеи бизнес-заказчика до эксплуатации: вход и выход каждого этапа, передаваемые знания, порядок работы и пять правил, на которых держится схема.</p>
+        <ul class="tags">
+          <li>7 этапов</li><li>Кайдзен</li><li>Термины</li>
+        </ul>
+        <span class="card-go">Открыть раздел <span>→</span></span>
+      </a>
+    </li>
+  </ul>
+</main>
+
+<footer class="wrap">
+  <p>Тексты распространяются по лицензии CC BY 4.0 — можно использовать и цитировать со ссылкой на автора.</p>
+  <p><a href="https://github.com/ivazaki-code/architecture-notes">Репозиторий на GitHub</a></p>
+</footer>
+
+</body>
+</html>
