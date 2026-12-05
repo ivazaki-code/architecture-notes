@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Методология разработки: семь этапов с контуром кайдзен</title>
+<meta name="description" content="Рабочая методология разработки ПО: семь этапов, входы и выходы, артефакты, знания и последовательность работы ролей, замкнутый контур кайдзен.">
+<style>
+  :root{
+    --paper:#F5F3EE;
+    --surface:#FFFFFF;
+    --ink:#16181B;
+    --muted:#5E646C;
+    --line:#D9D4C9;
+    --line-strong:#BDB6A7;
+    --accent:#1C4A5F;
+    --accent-soft:#E6EEF1;
+    --kaizen:#A3591A;
+    --kaizen-soft:#F8EDE2;
+    --radius:3px;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font:16px/1.62 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0}
+  p{margin:0 0 .8em}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:16px;top:16px;background:#fff;padding:8px 12px;border:1px solid var(--accent);z-index:50}
+
+  /* masthead */
+  .masthead{border-bottom:3px double var(--line-strong);padding:56px 0 40px;background:
+    linear-gradient(180deg,#FAF8F4 0%,var(--paper) 100%)}
+  .kicker{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+  .masthead h1{font-size:clamp(30px,4.4vw,52px);letter-spacing:-.01em;max-width:20ch}
+  .lede{margin:20px 0 0;max-width:66ch;font-size:17px;color:#2C3138}
+  .meta{display:flex;flex-wrap:wrap;gap:0;margin:32px 0 0;padding:0;border-top:1px solid var(--line)}
+  .meta div{padding:12px 28px 0 0;margin:0 28px 0 0;border-right:1px solid var(--line);min-width:0}
+  .meta div:last-child{border-right:0;margin-right:0;padding-right:0}
+  .meta dt{font:600 10px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .meta dd{margin:2px 0 0;font:600 15px/1.3 var(--sans)}
+
+  /* layout */
+  .layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:64px;align-items:start;padding-top:44px;padding-bottom:72px}
+  .toc{position:sticky;top:22px;font-size:13.5px}
+  .toc h2{font:600 10px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .toc ol{list-style:none;margin:0 0 22px;padding:0;counter-reset:item;border-left:1px solid var(--line)}
+  .toc li{counter-increment:item;margin:0}
+  .toc a{display:block;padding:5px 0 5px 14px;color:#3B4148;text-decoration:none;border-left:2px solid transparent;margin-left:-1px;line-height:1.35}
+  .toc a::before{content:counter(item,decimal-leading-zero) " ";color:var(--line-strong);font-family:var(--mono);font-size:11px}
+  .toc a:hover{color:var(--accent);background:var(--accent-soft)}
+  .toc a[aria-current="true"]{color:var(--accent);border-left-color:var(--accent);font-weight:600;background:var(--accent-soft)}
+  .toc .toc-extra{border-top:1px solid var(--line);padding-top:12px}
+  .toc .toc-extra ol{counter-reset:none;border-left:0}
+  .toc .toc-extra a::before{content:""}
+  .toc .toc-extra a{padding-left:2px}
+  .toc .toc-extra a[aria-current="true"]{border-left-color:transparent}
+  .print-btn{
+    width:100%;margin:0 0 18px;padding:8px 10px;border:1px solid var(--line-strong);background:transparent;
+    color:var(--ink);font:600 12px/1.2 var(--sans);letter-spacing:.04em;cursor:pointer;border-radius:var(--radius)
+  }
+  .print-btn:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
+  .print-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* generic section */
+  section{scroll-margin-top:24px}
+  .sec-head{border-top:2px solid var(--ink);padding-top:14px;margin:0 0 26px}
+  .sec-num{font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--kaizen);display:block;margin-bottom:8px}
+  .sec-head h2{font-size:clamp(24px,2.6vw,32px)}
+  .sec-head p{margin:8px 0 0;color:var(--muted);max-width:70ch}
+  .block{margin-bottom:64px}
+
+  /* flow */
+  .flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0 0 14px}
+  .flow article{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);padding:13px 8px 11px;position:relative;border-radius:var(--radius)}
+  .flow article:not(:last-child)::after{
+    content:"";position:absolute;right:-8px;top:34px;width:8px;height:1px;background:var(--line-strong)
+  }
+  .flow .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em}
+  .flow h3{font-size:12px;margin:6px 0 8px;line-height:1.32;overflow-wrap:normal;hyphens:none}
+  .flow .out{font-size:11.5px;color:var(--muted);line-height:1.4}
+  .flow .out b{display:block;font-weight:600;color:#3B4148;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+  .kaizen-band{
+    border:1px dashed var(--kaizen);background:var(--kaizen-soft);border-radius:var(--radius);
+    padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;font-size:13px
+  }
+  .kaizen-band strong{color:var(--kaizen);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .kaizen-band span{color:#4A3A2C}
+  .returns{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .ret{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line-strong);background:#fff;padding:2px 7px;border-radius:999px;color:#4A3A2C}
+
+  /* principles */
+  .principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+  .principles div{background:var(--surface);padding:18px 20px}
+  .principles h3{font-size:15px;margin:0 0 6px}
+  .principles p{margin:0;font-size:14px;color:#3B4148}
+
+  .terms{display:grid;grid-template-columns:230px minmax(0,1fr);margin:0;border-top:1px solid var(--line)}
+  .terms dt{margin:0;padding:11px 24px 11px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;line-height:1.4}
+  .terms dt .code{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--kaizen);margin-left:6px;white-space:nowrap}
+  .terms dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5;color:#3B4148}
+  .terms-rule{margin:16px 0 0;font-size:13px;color:#4A3A2C;background:var(--kaizen-soft);border-left:2px solid var(--kaizen);padding:9px 12px;border-radius:0 var(--radius) var(--radius) 0}
+
+  /* stage */
+  .stage{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);margin:0 0 20px;padding:0}
+  .stage-head{display:grid;grid-template-columns:70px minmax(0,1fr);gap:18px;padding:22px 26px 18px;border-bottom:1px solid var(--line);align-items:start}
+  .stage-head .num{font-family:var(--serif);font-size:44px;line-height:.9;color:var(--accent);opacity:.55;font-variant-numeric:lining-nums}
+  .stage h2{font-size:clamp(21px,2.2vw,27px)}
+  .stage .goal{margin:6px 0 0;color:#3B4148;font-size:14.5px;max-width:74ch}
+  .owner{display:inline-block;margin-top:10px;font:600 10.5px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:var(--radius)}
+  .owner b{color:var(--accent)}
+
+  .io{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+  .io > div{padding:18px 26px 20px}
+  .io > div + div{border-left:1px solid var(--line);background:#FCFBF8}
+  .io h3{font:600 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  .io ul{margin:0;padding:0;list-style:none}
+  .io li{position:relative;padding:0 0 8px 16px;font-size:14px;line-height:1.5}
+  .io li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:1px;background:var(--line-strong)}
+  .io li b{font-weight:600}
+  .io .note{font-size:12.5px;color:var(--muted);margin:8px 0 0;padding-left:16px}
+  .io .tag{font-family:var(--mono);font-size:10.5px;color:var(--kaizen);vertical-align:.06em;margin-right:4px}
+
+  .checklists{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);background:#FCFBF8}
+  .cl{padding:16px 26px 18px}
+  .cl + .cl{border-left:1px solid var(--line)}
+  .cl h3{font:600 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cl h3 span{font:400 10px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--muted)}
+  .cl ul{margin:0;padding:0;list-style:none}
+  .cl li{position:relative;padding:0 0 7px 20px;font-size:13px;line-height:1.45}
+  .cl li::before{content:"";position:absolute;left:0;top:.42em;width:9px;height:9px;border:1.5px solid var(--line-strong);border-radius:1px;background:#fff}
+  .cl li.must::before{border-color:var(--accent)}
+  .mark{font:600 9px/1.35 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:2px;margin-left:4px;white-space:nowrap;vertical-align:.08em}
+  .mark.must{background:var(--accent);color:#fff}
+  .mark.rec{background:var(--kaizen-soft);color:var(--kaizen);border:1px solid #E3CFBB}
+  .cl-note{font-size:12px;color:var(--muted);margin:10px 0 0;padding-left:20px}
+
+  .stage-body{padding:22px 26px 24px}
+  .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:34px}
+  .stage-body h3{font:600 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45}
+  thead th{font:600 10px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong);padding-bottom:7px}
+  tbody tr:last-child td{border-bottom:0}
+  td.role{width:26%;font-weight:600;padding-right:14px}
+  td.role small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;letter-spacing:0}
+
+  ol.seq{margin:0;padding:0 0 0 0;list-style:none;counter-reset:s}
+  ol.seq li{counter-increment:s;position:relative;padding:0 0 9px 26px;font-size:13.8px;line-height:1.5}
+  ol.seq li::before{
+    content:counter(s);position:absolute;left:0;top:.15em;width:17px;height:17px;border:1px solid var(--line-strong);
+    font:600 10px/16px var(--mono);text-align:center;color:var(--accent);border-radius:2px;background:#fff
+  }
+
+  .done{margin:22px 0 0;border-top:1px solid var(--line);padding-top:16px}
+  .done h3{font:600 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px;margin:0;padding:0;list-style:none}
+  .chk li{position:relative;padding:0 0 4px 22px;font-size:13.5px}
+  .chk li::before{content:"";position:absolute;left:2px;top:.42em;width:9px;height:9px;border:1.5px solid var(--accent);border-radius:1px}
+  .ret-line{margin:16px 0 0;font-size:13px;color:#4A3A2C;background:var(--kaizen-soft);border-left:2px solid var(--kaizen);padding:9px 12px;border-radius:0 var(--radius) var(--radius) 0}
+  .ret-line b{color:var(--kaizen)}
+
+  /* wide tables */
+  .tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  .tablewrap table{min-width:640px}
+  .tablewrap th,.tablewrap td{padding:9px 14px;border-bottom:1px solid var(--line)}
+  .tablewrap thead th{background:#FAF8F4}
+  .code{font-family:var(--mono);font-size:11.5px;color:var(--kaizen);white-space:nowrap}
+
+  /* matrix */
+  .matrix-wrap{overflow-x:auto}
+  .matrix{min-width:720px;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  .matrix th,.matrix td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px 6px;text-align:center;font-size:12.5px}
+  .matrix thead th{background:#FAF8F4;font:600 10px/1.25 var(--sans);letter-spacing:.04em;color:var(--muted);vertical-align:bottom;height:96px;padding-bottom:8px}
+  .matrix thead th:first-child{text-align:left;width:190px;padding-left:14px;vertical-align:bottom}
+  .matrix tbody th{text-align:left;padding:9px 14px;background:var(--surface);font:600 12.5px/1.3 var(--sans);white-space:nowrap;border-right:1px solid var(--line)}
+  .matrix tbody tr:last-child th,.matrix tbody tr:last-child td{border-bottom:0}
+  .matrix td:last-child,.matrix th:last-child{border-right:0}
+  .matrix tbody tr{transition:background .12s}
+  .matrix tbody tr.is-active{background:var(--accent-soft)}
+  .m-o{color:#fff;background:var(--accent);font-weight:700}
+  .m-u{color:var(--accent);font-weight:700}
+  .m-k{color:var(--line-strong);font-weight:700}
+  .matrix button{
+    all:unset;cursor:pointer;display:block;width:100%;text-align:left;padding:2px 0;border-radius:2px
+  }
+  .matrix button:hover{color:var(--accent)}
+  .matrix button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .matrix .legend{font:400 10.5px/1.3 var(--sans);color:var(--muted);letter-spacing:0;display:block;margin-top:2px}
+  .m-legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+  .m-legend span{display:inline-flex;align-items:center;gap:6px}
+  .m-legend i{font-style:normal;font-weight:700;width:18px;height:18px;display:inline-block;text-align:center;line-height:18px;font-size:11px;border:1px solid var(--line)}
+  .m-legend i.o{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .m-legend i.u{color:var(--accent)}
+  .m-legend i.k{color:var(--line-strong)}
+
+  /* kaizen */
+  .loops{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:0 0 34px}
+  .loop{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--kaizen);padding:18px 20px;border-radius:var(--radius)}
+  .loop .lv{font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--kaizen)}
+  .loop h3{font-size:17px;margin:8px 0 8px}
+  .loop p{margin:0;font-size:13.5px;color:#3B4148}
+  .loop .when{display:block;margin-top:10px;font:600 11.5px/1.3 var(--sans);color:var(--muted);letter-spacing:.03em}
+  .rules{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--kaizen);padding:18px 22px;border-radius:var(--radius);margin:0 0 34px}
+  .rules h3{font-size:16px;margin:0 0 10px}
+  .rules ol{margin:0;padding-left:20px;font-size:14px}
+  .rules li{margin-bottom:6px}
+
+  .pdca{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  .pdca li{position:relative;padding:14px 20px 14px 42px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}
+  .pdca li:last-child{border-bottom:0}
+  .pdca li::before{content:"";position:absolute;left:20px;top:22px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .pdca b{color:var(--accent)}
+  .pdca .when{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+  h3.sub{font:600 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 12px}
+
+  /* archimate */
+  .samples{display:grid;gap:16px}
+  .sample{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .sample-head{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:baseline;padding:11px 18px;border-bottom:1px solid var(--line);background:#FAF8F4}
+  .sample-head b{font-size:14px}
+  .sample-head .code{font-family:var(--mono);font-size:11px;color:var(--kaizen);letter-spacing:.04em}
+  .sample-body{padding:14px 18px 16px;font-size:13.5px}
+  .sample dl{display:grid;grid-template-columns:180px minmax(0,1fr);gap:6px 18px;margin:0}
+  .sample dt{color:var(--muted);font-size:12.5px;line-height:1.45;padding-top:1px}
+  .sample dd{margin:0;line-height:1.45}
+  .sample ul{margin:0;padding-left:18px}
+  .sample li{margin-bottom:3px}
+  .sample .mono{font-family:var(--mono);font-size:12px}
+  .sample table{width:100%}
+  .sample th,.sample td{padding:6px 10px 6px 0;font-size:12.5px}
+  .sample .hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .samples-note{font-size:12.5px;color:var(--muted);margin:14px 0 0;border-left:2px solid var(--line-strong);padding:6px 0 6px 12px}
+  .samples-route{font-size:13px;line-height:1.55;color:#3B4148;margin:12px 0 0;padding:10px 14px;background:var(--accent-soft);border-radius:var(--radius)}
+  .recs{counter-reset:r;margin:0;padding:0;list-style:none}
+  .recs li{counter-increment:r;position:relative;padding:0 0 18px 44px;font-size:14.5px;line-height:1.55}
+  .recs li::before{
+    content:counter(r);position:absolute;left:0;top:0;width:26px;height:26px;border:1px solid var(--kaizen);
+    color:var(--kaizen);font:600 12px/25px var(--mono);text-align:center;border-radius:50%
+  }
+  .recs b{font-weight:600}
+  .basis{font-size:13.5px;color:#3B4148}
+  .basis ul{padding-left:20px;margin:0 0 16px}
+  .basis li{margin-bottom:6px}
+  .disclaimer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:12.5px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+  @media (max-width:1040px){
+    .layout{grid-template-columns:1fr;gap:0;padding-top:32px}
+    .toc{position:static;margin-bottom:40px;border-bottom:1px solid var(--line);padding-bottom:20px}
+    .layout > *{min-width:0}
+    .toc,.toc ol{min-width:0;max-width:100%}
+    .toc ol{display:flex;flex-wrap:wrap;gap:2px 4px;border-left:0}
+    .toc li{flex:0 1 auto;max-width:100%}
+    .toc a{white-space:normal;overflow-wrap:anywhere;padding:4px 9px;border-left:0;margin-left:0;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12.5px}
+    .toc a::before{font-size:10px}
+    .toc a[aria-current="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .toc .toc-extra{display:none}
+    .print-btn{display:none}
+    .flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .flow article::after{display:none}
+  }
+  @media (max-width:760px){
+    .wrap{padding:0 20px}
+    .masthead{padding:40px 0 28px}
+    .meta div{padding-right:18px;margin-right:18px}
+    .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .io{grid-template-columns:1fr}
+    .io > div + div{border-left:0;border-top:1px solid var(--line)}
+    .checklists{grid-template-columns:1fr}
+    .cl{min-width:0;padding-left:18px;padding-right:18px}
+    .cl + .cl{border-left:0;border-top:1px solid var(--line)}
+    .cl li,.cl h3{overflow-wrap:break-word}
+    .cols{grid-template-columns:1fr;gap:26px}
+    .stage-head{grid-template-columns:52px minmax(0,1fr);padding:18px 18px 16px;gap:12px}
+    .stage-head .num{font-size:32px}
+    .io > div,.stage-body{padding-left:18px;padding-right:18px}
+    table th,table td{font-size:13px}
+    .cols table{table-layout:fixed;width:100%}
+    .cols td.role{width:34%;padding-right:10px}
+    .cols table th,.cols table td{overflow-wrap:anywhere;padding-right:6px}
+    .matrix{min-width:0;table-layout:fixed}
+    .matrix thead th:first-child{width:124px;padding-left:8px}
+    .matrix tbody th{width:124px;white-space:normal;padding:8px;font-size:11.5px}
+    .matrix thead th{height:96px;padding:6px 1px;font-size:9.5px;letter-spacing:0;writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;vertical-align:bottom}
+    .matrix tbody th .legend{display:none}
+    .matrix th,.matrix td{padding:6px 2px;font-size:11.5px}
+  }
+
+  @media print{
+    @page{margin:16mm 14mm}
+    body{background:#fff;color:#000;font-size:10.5pt;line-height:1.45}
+    .masthead{background:#fff;padding:0 0 12pt;border-bottom:2pt solid #000}
+    .masthead h1{font-size:24pt}
+    .lede{font-size:11pt}
+    .toc,.print-btn,.skip{display:none}
+    .layout{display:block;padding:0}
+    .wrap{max-width:none;padding:0}
+    .block{margin-bottom:18pt}
+    section{break-inside:auto}
+    .sec-head{break-after:avoid;border-top:1.5pt solid #000}
+    .stage{break-inside:avoid;border:1pt solid #999;margin-bottom:10pt}
+    .stage-head,.io,.stage-body{break-inside:avoid}
+    .tablewrap,.matrix-wrap{overflow:visible}
+    .tablewrap table,.matrix{min-width:0}
+    thead{display:table-header-group}
+    .flow{grid-template-columns:repeat(4,1fr)}
+    .kaizen-band,.ret-line,.rules,.loop{break-inside:avoid}
+    a{color:#000;text-decoration:none}
+    footer{border-top:1pt solid #999}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">Рабочая методология · редакция 1.0</p>
+    <h1>Семь этапов разработки с контуром кайдзен</h1>
+    <p class="lede">Каждый этап описан как передача: что приходит на вход, какие артефакты уходят дальше, что должен знать участник и в какой последовательности работать. Выход одного этапа проверяется по критериям входа следующего — поэтому поток остаётся линейным, а улучшения замкнуты в цикл.</p>
+    <dl class="meta">
+      <div><dt>Этапов</dt><dd>7</dd></div>
+      <div><dt>Ролей</dt><dd>8, включая заказчика</dd></div>
+      <div><dt>Артефактов</dt><dd>25</dd></div>
+      <div><dt>Чек-листов</dt><dd>14: вход и выход каждого этапа</dd></div>
+      <div><dt>Контур улучшений</dt><dd>PDCA, три уровня</dd></div>
+      <div><dt>Основание</dt><dd>Agile, кайдзен, ГОСТ Р ИСО/МЭК 12207</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Содержание">
+    <button class="print-btn" type="button" id="printBtn">Печать или PDF</button>
+    <h2>Разделы</h2>
+    <ol>
+      <li><a href="#flow">Схема потока</a></li>
+      <li><a href="#principles">Принципы</a></li>
+      <li><a href="#terms">Термины</a></li>
+      <li><a href="#stages">Этапы 1–7</a></li>
+      <li><a href="#artifacts">Реестр артефактов</a></li>
+      <li><a href="#diagrams">Диаграммы</a></li>
+      <li><a href="#samples">Примеры артефактов</a></li>
+      <li><a href="#matrix">Матрица участия</a></li>
+      <li><a href="#kaizen">Контур кайдзен</a></li>
+      <li><a href="#archimate">Модель ArchiMate</a></li>
+      <li><a href="#basis">Основания</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+
+    <section class="block" id="flow">
+      <div class="sec-head">
+        <span class="sec-num">Схема</span>
+        <h2>Один поток, семь передач</h2>
+        <p>Стрелки между этапами — это артефакты: пока артефакт не готов и не прошёл проверку по критериям следующего этапа, работа дальше не передаётся. Под потоком — контур, который возвращает результат обратно в процесс.</p>
+      </div>
+
+      <div class="flow">
+        <article><span class="n">01</span><h3>Идея бизнес-заказчика</h3><p class="out"><b>Выход</b>Карточка идеи</p></article>
+        <article><span class="n">02</span><h3>БТ и/или ФТТ</h3><p class="out"><b>Выход</b>Требования, трассировка</p></article>
+        <article><span class="n">03</span><h3>Проектирование, системный анализ</h3><p class="out"><b>Выход</b>Архитектура, задачи</p></article>
+        <article><span class="n">04</span><h3>Разработка</h3><p class="out"><b>Выход</b>Код, сборка</p></article>
+        <article><span class="n">05</span><h3>Проверка качества</h3><p class="out"><b>Выход</b>Отчёт, release candidate</p></article>
+        <article><span class="n">06</span><h3>Приёмочное тестирование</h3><p class="out"><b>Выход</b>Акт, разрешение</p></article>
+        <article><span class="n">07</span><h3>Развёртывание</h3><p class="out"><b>Выход</b>Релиз, метрики</p></article>
+      </div>
+
+      <div class="kaizen-band">
+        <strong>Кайдзен</strong>
+        <span>Ретроспектива после релиза → 1–2 улучшения с владельцем и метрикой → проверка эффекта на следующей итерации → закрепление в стандарте</span>
+      </div>
+
+      <p class="returns">
+        Легальные возвраты:
+        <span class="ret">5 → 4</span> дефекты
+        <span class="ret">6 → 4</span> замечания приёмки
+        <span class="ret">6 → 2</span> новое требование
+        <span class="ret">3 → 2</span> пробел в требованиях
+        <span class="ret">4 → 3</span> нереализуемое решение
+      </p>
+    </section>
+
+    <section class="block" id="principles">
+      <div class="sec-head">
+        <span class="sec-num">Принципы</span>
+        <h2>Пять правил, на которых держится схема</h2>
+      </div>
+      <div class="principles">
+        <div><h3>Артефакт — контракт</h3><p>Этап существует не «для галочки», а чтобы произвести конкретный документ или сборку. Нет артефакта — нет перехода.</p></div>
+        <div><h3>Вход проверяется, а не предполагается</h3><p>Перед началом работы участник сверяет вход с чек-листом готовности. Несоответствие — возврат на предыдущий этап, а не героическая догадка.</p></div>
+        <div><h3>Требования проверяемы</h3><p>У каждого требования есть источник, приоритет и критерий приёмки. Требование без критерия приёмки не принимается в работу.</p></div>
+        <div><h3>Обратная связь встроена</h3><p>Возвраты не считаются сбоем процесса: это его штатный механизм. Считается их количество — по нему видно, какой этап производит брак.</p></div>
+        <div><h3>Улучшение — тоже работа</h3><p>Кайдзен-задача имеет владельца, срок и метрику, как любая другая. Без метрики это не улучшение, а пожелание.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="terms">
+      <div class="sec-head">
+        <span class="sec-num">Терминология</span>
+        <h2>Термины и обозначения</h2>
+        <p>Один набор названий на весь документ: в тексте, чек-листах, протоколах и примерах артефакт называется одинаково.</p>
+      </div>
+      <dl class="terms">
+        <dt>Идея <span class="code">A1</span></dt>
+        <dd>Карточка идеи: проблема без решения, затронутые роли, цель и метрика, границы, решение о запуске.</dd>
+        <dt>БТ <span class="code">A3</span></dt>
+        <dd>Бизнес-требования: зачем это нужно, для кого, какой эффект и KPI, ограничения и допущения.</dd>
+        <dt>ФТТ <span class="code">A4</span></dt>
+        <dd>Функционально-технические требования: что делает система, сценарии с критериями приёмки, нефункциональные требования.</dd>
+        <dt>Прецедент</dt>
+        <dd>Сценарий использования: кто и что делает. На этапе 1 — бизнес-уровень, без границы системы; на этапе 2 — системный уровень с критериями приёмки.</dd>
+        <dt>ADR <span class="code">A8</span></dt>
+        <dd>Запись об архитектурном решении: контекст, принятое решение, альтернативы, последствия.</dd>
+        <dt>Проверка <span class="code">TC</span></dt>
+        <dd>Тест-кейс: шаги и ожидаемый результат, выводится из критерия приёмки. Нумеруется как TC-01, TC-02.</dd>
+        <dt>Приёмочный сценарий <span class="code">ПС</span></dt>
+        <dd>Проверка со стороны заказчика на этапе 6, по сценариям из БТ. Нумеруется как ПС-01, ПС-02.</dd>
+        <dt>Дефект <span class="code">DEF</span></dt>
+        <dd>Запись в журнале дефектов A17: шаги воспроизведения, severity, статус.</dd>
+        <dt>Идентификатор <span class="code">И-14</span></dt>
+        <dd>Префикс и номер: И — идея, БТ — бизнес-требование, ФТТ — раздел и требование, TC — проверка, ПС — приёмочный сценарий, DEF — дефект. Номер уникален внутри своего реестра: И-14 — четырнадцатая запись в реестре идей, ФТТ-2.1 — раздел 2, требование 1.</dd>
+        <dt>Коды артефактов <span class="code">A1–A25</span></dt>
+        <dd>Служебные идентификаторы из реестра артефактов. Нужны для ссылок и трассировки, а не для чтения.</dd>
+      </dl>
+      <p class="terms-rule"><b>Правило записи:</b> сначала название, код — в скобках и только там, где нужна однозначная ссылка. «Статус заявки виден за 60 секунд (ФТТ-2.1)», а не «ФТТ-2.1». На совещании с заказчиком коды не произносятся.</p>
+    </section>
+
+    <section class="block" id="stages">
+      <div class="sec-head">
+        <span class="sec-num">Этапы</span>
+        <h2>Семь этапов: вход, выход, знания, порядок работы</h2>
+        <p>Для каждого этапа указан владелец результата. Остальные роли — исполнители и консультанты в объёме, заданном матрицей участия.</p>
+      </div>
+
+      <!-- ЭТАП 1 -->
+      <article class="stage" id="s1">
+        <div class="stage-head">
+          <div class="num">01</div>
+          <div>
+            <h2>Идея бизнес-заказчика</h2>
+            <p class="goal">Превратить неформальный запрос в проверяемую гипотезу ценности: с проблемой, владельцем, границами и грубой оценкой эффекта. Технических решений на этом этапе не принимают.</p>
+            <span class="owner">Владелец результата: <b>Проектный офис</b></span>
+          </div>
+        </div>
+        <div class="io">
+          <div>
+            <h3>Вход</h3>
+            <ul>
+              <li><b>Устная речь, переписка или короткая записка</b> на 1–2 абзаца: что не устраивает, что хочется. Без технических деталей и без готового решения.</li>
+              <li>Инициатор — бизнес-заказчик, который отвечает за процесс и его стоимость.</li>
+            </ul>
+            <p class="note">Запрос фиксируется дословно, до первых интерпретаций. Цитата инициатора — часть будущей карточки идеи.</p>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <ul>
+              <li><span class="tag">A1</span><b>Карточка идеи:</b> проблема без решения, затронутые роли, как справляются сейчас, ожидаемый эффект и метрика успеха, границы (что не входит), ограничения и допущения, владелец, порядок величины затрат, решение go / no-go / отложить.</li>
+              <li><span class="tag">A2</span><b>Запись в реестре идей</b> со статусом, датой и ссылкой на карточку.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="checklists">
+          <div class="cl">
+            <h3>Чек-лист входа <span>проверяет проектный офис</span></h3>
+            <ul>
+              <li class="must">Запрос получен от бизнес-заказчика: устно, письмом или запиской</li>
+              <li class="must">Известен инициатор и владелец затрагиваемого процесса</li>
+              <li class="must">Понятно, какую задачу бизнес пытается решить сейчас</li>
+              <li>Есть свободное описание ситуации «как есть»<span class="mark rec">рекомендация</span></li>
+            </ul>
+          </div>
+          <div class="cl">
+            <h3>Чек-лист выхода <span>принимает этап 2</span></h3>
+            <ul>
+              <li class="must">Карточка идеи A1 заполнена по шаблону</li>
+              <li class="must">Проблема сформулирована без технического решения</li>
+              <li class="must">Метрика успеха измерима и имеет горизонт</li>
+              <li class="must">Границы и допущения зафиксированы письменно</li>
+              <li class="must">Решение go / no-go / отложить записано с датой</li>
+              <li class="must">Запись в реестре идей A2 создана</li>
+              <li>Схема текущего процесса AS-IS<span class="mark rec">рекомендация</span></li>
+              <li>Контекстная схема прецедентов: акторы и бизнес-прецеденты без границы системы, согласована с заказчиком на совещании<span class="mark rec">рекомендация</span></li>
+            </ul>
+            <p class="cl-note">Обязательных диаграмм на этапе нет: схема AS-IS и контекстная схема прецедентов фиксируют взаимопонимание с заказчиком, но переход не блокируют. Схема прецедентов не рисуется заново на этапе 2 — там она уточняется до системного уровня.</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="cols">
+            <div>
+              <h3>Что нужно знать участнику</h3>
+              <table>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <tbody>
+                  <tr><td class="role">Проект-<br>ный офис<small>владелец этапа</small></td><td>Бизнес-домен и стратегия; продуктовый портфель и дубли; экономика решения; техники интервью (пять «почему», jobs to be done); критерии приоритизации.</td><td>Проводит интервью, формулирует проблему, проверяет пересечения с другими инициативами, готовит решение о запуске.</td></tr>
+                  <tr><td class="role">Бизнес-<br>заказчик</td><td>Процесс «как есть», частота и стоимость проблемы, цель в бизнес-терминах.</td><td>Отвечает на вопросы, подтверждает формулировку проблемы и метрику успеха, назначает владельца со стороны бизнеса.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Рекомендуемая последовательность</h3>
+              <ol class="seq">
+                <li>Записать запрос дословно: кто, когда, в какой ситуации.</li>
+                <li>Интервью: что происходит сейчас, как обходят, сколько это стоит.</li>
+                <li>Сформулировать проблему — без технического решения.</li>
+                <li>Определить цель и метрику успеха в терминах бизнеса, с горизонтом.</li>
+                <li>Зафиксировать границы: что входит и что явно не входит.</li>
+                <li>Проверить дубли и связь с действующими инициативами.</li>
+                <li>Оценить порядок величины эффекта и затрат.</li>
+                <li>Принять go / no-go / отложить, назначить владельца и дату.</li>
+                <li>Внести в реестр идей и передать на этап 2.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="done">
+            <h3>Готово, если</h3>
+            <ul class="chk">
+              <li>Проблема сформулирована без решения</li>
+              <li>Есть измеримая цель и горизонт</li>
+              <li>Границы зафиксированы письменно</li>
+              <li>У идеи есть владелец с обеих сторон</li>
+            </ul>
+          </div>
+          <p class="ret-line"><b>Возврат:</b> заказчик принёс готовое решение вместо проблемы — карточка не принимается, интервью повторяется. Идея без владельца в реестр не попадает.</p>
+        </div>
+      </article>
+
+      <!-- ЭТАП 2 -->
+      <article class="stage" id="s2">
+        <div class="stage-head">
+          <div class="num">02</div>
+          <div>
+            <h2>Формирование БТ и/или ФТТ</h2>
+            <p class="goal">Перевести идею в два согласованных уровня требований: зачем это нужно бизнесу (БТ) и что именно должна делать система (ФТТ). Результат должен быть проверяемым — иначе следующий этап проектирует догадки.</p>
+            <span class="owner">Владелец результата: <b>Аналитик</b></span>
+          </div>
+        </div>
+        <div class="io">
+          <div>
+            <h3>Вход</h3>
+            <ul>
+              <li><span class="tag">A1</span>Карточка идеи с решением go.</li>
+              <li><span class="tag">A2</span>Запись в реестре идей, приоритет в портфеле.</li>
+              <li>Доступ к заказчику и экспертам процесса на время анализа.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <ul>
+              <li><span class="tag">A3</span><b>БТ:</b> цели и KPI, заинтересованные стороны, процесс «как должно быть», ограничения, допущения, критерии успеха проекта.</li>
+              <li><span class="tag">A4</span><b>ФТТ:</b> функции, сценарии (use case или пользовательские истории) с критериями приёмки, нефункциональные требования — производительность, безопасность, доступность, совместимость, сопровождаемость.</li>
+              <li><span class="tag">A5</span><b>Матрица трассировки:</b> идея → БТ → ФТТ → тест-сценарий; обновляется на этапах 3 и 5.</li>
+              <li><span class="tag">A6</span><b>Приоритизированный бэклог</b> с оценкой порядка величины и протокол согласования версии.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="checklists">
+          <div class="cl">
+            <h3>Чек-лист входа <span>проверяет аналитик</span></h3>
+            <ul>
+              <li class="must">Карточка идеи A1 с решением go</li>
+              <li class="must">Приоритет идеи в портфеле зафиксирован</li>
+              <li class="must">Доступ к заказчику и экспертам процесса согласован</li>
+              <li class="must">Известны ограничения проекта: срок, бюджет, регуляторика</li>
+            </ul>
+          </div>
+          <div class="cl">
+            <h3>Чек-лист выхода <span>принимает этап 3</span></h3>
+            <ul>
+              <li class="must">БТ A3: цели, KPI, границы, ограничения, допущения</li>
+              <li class="must">ФТТ A4: функции и сценарии</li>
+              <li class="must">У каждого сценария есть критерий приёмки</li>
+              <li class="must">Нефункциональные требования измеримы</li>
+              <li class="must">Матрица трассировки A5 связывает идею, требования и тест-сценарии</li>
+              <li class="must">Бэклог A6 с оценками и протокол согласования версии</li>
+              <li>Диаграмма бизнес-процесса «как есть» и «как должно быть» (BPMN)<span class="mark rec">рекомендация</span></li>
+              <li>Диаграмма вариантов использования<span class="mark rec">рекомендация</span></li>
+            </ul>
+            <p class="cl-note">Требования считаются переданными по тексту БТ и ФТТ; диаграммы процессов и прецедентов обязательными не являются. Диаграмма прецедентов здесь — уточнённая схема этапа 1: та же картина с границей системы и критериями приёмки.</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="cols">
+            <div>
+              <h3>Что нужно знать участнику</h3>
+              <table>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <tbody>
+                  <tr><td class="role">Аналитик<small>владелец этапа</small></td><td>Нотации моделирования (BPMN, use case, пользовательские истории); выявление требований; группы качества по ГОСТ Р ИСО/МЭК 25010; критерии приёмки; юзабилити; предметная область.</td><td>Собирает и структурирует требования, отвечает за полноту, непротиворечивость и тестируемость, ведёт трассировку.</td></tr>
+                  <tr><td class="role">Проектный<br>офис</td><td>Рамки проекта, бюджет и сроки; правила приоритизации; управление конфликтом требований.</td><td>Согласует объём, разрешает конфликты между заказчиками, фиксирует версию требований.</td></tr>
+                  <tr><td class="role">Архитектор<br>решения</td><td>Ограничения платформы, интеграций и безопасности; оценка реализуемости.</td><td>Даёт ранние технические ограничения и оценку реализуемости; проектированием здесь не занимается.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Рекомендуемая последовательность</h3>
+              <ol class="seq">
+                <li>Разобрать карточку идеи и составить список открытых вопросов.</li>
+                <li>Смоделировать процесс «как есть» и «как должно быть».</li>
+                <li>Собрать требования у стейкхолдеров, у каждого зафиксировать источник.</li>
+                <li>Написать БТ: цели, KPI, границы, ограничения, допущения.</li>
+                <li>Декомпозировать на функции и сценарии; к каждому — критерий приёмки.</li>
+                <li>Сформулировать нефункциональные требования измеримо.</li>
+                <li>Согласовать с архитектором решения технические ограничения.</li>
+                <li>Приоритизировать и оценить порядок величины вместе с заказчиком.</li>
+                <li>Проверить качество требований: полнота, непротиворечивость, тестируемость, трассируемость.</li>
+                <li>Согласовать и зафиксировать версию документа.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="done">
+            <h3>Готово, если</h3>
+            <ul class="chk">
+              <li>У каждого требования есть источник и приоритет</li>
+              <li>У каждого требования есть критерий приёмки</li>
+              <li>Трассировка от идеи до тест-сценария замкнута</li>
+              <li>Нет вопросов, блокирующих проектирование</li>
+            </ul>
+          </div>
+          <p class="ret-line"><b>Возврат:</b> этап 3 возвращает требования, если обнаружились пробелы или неоднозначности. Каждый такой возврат — метрика качества этого этапа, а не вина проектировщика.</p>
+        </div>
+      </article>
+
+      <!-- ЭТАП 3 -->
+      <article class="stage" id="s3">
+        <div class="stage-head">
+          <div class="num">03</div>
+          <div>
+            <h2>Проектирование и системный анализ</h2>
+            <p class="goal">Определить, как система удовлетворит требования, и разложить работу на задачи, которые можно оценить и выполнить за несколько дней. Здесь принимаются архитектурные компромиссы и фиксируется план проверки.</p>
+            <span class="owner">Владелец результата: <b>Системный архитектор</b></span>
+          </div>
+        </div>
+        <div class="io">
+          <div>
+            <h3>Вход</h3>
+            <ul>
+              <li><span class="tag">A3</span>БТ, <span class="tag">A4</span>ФТТ с критериями приёмки.</li>
+              <li><span class="tag">A5</span>Матрица трассировки, <span class="tag">A6</span>приоритизированный бэклог.</li>
+              <li>Ограничения инфраструктуры, лицензий и безопасности.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <ul>
+              <li><span class="tag">A7</span><b>Архитектурное решение:</b> контекст, компоненты, интеграции, размещение, сквозные механизмы.</li>
+              <li><span class="tag">A8</span><b>ADR:</b> принятые решения, рассмотренные альтернативы, последствия.</li>
+              <li><span class="tag">A9</span><b>Модель данных и контракты API</b>, согласованные с потребителями.</li>
+              <li><span class="tag">A10</span><b>Декомпозиция на задачи</b> до 3 дней, с оценками, зависимостями и связью с требованиями.</li>
+              <li><span class="tag">A11</span><b>План тестирования:</b> что проверяется на этапе 5, что на приёмке, какие данные нужны. Плюс реестр рисков.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="checklists">
+          <div class="cl">
+            <h3>Чек-лист входа <span>проверяет системный архитектор</span></h3>
+            <ul>
+              <li class="must">БТ A3 и ФТТ A4 согласованы, версия зафиксирована</li>
+              <li class="must">Матрица трассировки A5 заполнена</li>
+              <li class="must">Бэклог A6 приоритизирован</li>
+              <li class="must">Известны ограничения платформы, инфраструктуры и безопасности</li>
+              <li class="must">Нет открытых вопросов, блокирующих проектирование</li>
+            </ul>
+          </div>
+          <div class="cl">
+            <h3>Чек-лист выхода <span>принимает этап 4</span></h3>
+            <ul>
+              <li class="must">Архитектурное решение A7 описывает компоненты, интеграции и размещение</li>
+              <li class="must">Диаграмма контекста и контейнеров (C4)<span class="mark must">обязательно</span></li>
+              <li class="must">ADR A8 на каждое ключевое решение, с альтернативами</li>
+              <li class="must">Модель данных A9 и ER-диаграмма при наличии хранилища<span class="mark must">обязательно</span></li>
+              <li class="must">Контракты API описаны машинночитаемо (OpenAPI или аналог)</li>
+              <li class="must">Задачи A10 не больше 3 дней и связаны с требованиями</li>
+              <li class="must">План тестирования A11 покрывает все критерии приёмки</li>
+              <li>Диаграмма последовательности для сложных сценариев<span class="mark rec">рекомендация</span></li>
+            </ul>
+            <p class="cl-note">Без C4-диаграммы и модели данных этап не закрывается: это единственные обязательные диаграммы в методологии.</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="cols">
+            <div>
+              <h3>Что нужно знать участнику</h3>
+              <table>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <tbody>
+                  <tr><td class="role">Системный<br>архитектор<small>владелец этапа</small></td><td>Архитектурные стили и паттерны; интеграции (REST, gRPC, очереди); данные и хранилища; инфраструктура; нефункциональные требования; моделирование (C4, UML); безопасность.</td><td>Отвечает за целостность решения и нефункциональные компромиссы, ведёт ADR, проводит ревью.</td></tr>
+                  <tr><td class="role">Аналитик</td><td>Требования и домен; трассировка; критерии приёмки.</td><td>Следит, чтобы решение покрывало требования, поддерживает трассировку, формулирует задачи.</td></tr>
+                  <tr><td class="role">Разработчик</td><td>Стек и ограничения платформы; реализуемость; оценка трудозатрат.</td><td>Оценивает задачи, участвует в декомпозиции, выявляет технические риски.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Рекомендуемая последовательность</h3>
+              <ol class="seq">
+                <li>Проанализировать нефункциональные требования: что определяет архитектуру.</li>
+                <li>Определить контекст и внешние системы.</li>
+                <li>Выбрать решение и зафиксировать ADR с альтернативами и последствиями.</li>
+                <li>Спроектировать данные и контракты API, согласовать с потребителями.</li>
+                <li>Декомпозировать на задачи до 3 дней, связать каждую с требованием.</li>
+                <li>Оценить задачи относительно и отметить зависимости.</li>
+                <li>Составить план тестирования: проверки этапа 5 и сценарии приёмки.</li>
+                <li>Провести ревью решения командой, зафиксировать замечания.</li>
+                <li>Обновить реестр рисков и передать задачи в разработку.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="done">
+            <h3>Готово, если</h3>
+            <ul class="chk">
+              <li>Решение защищено на ревью</li>
+              <li>Каждая задача не больше 3 дней и трассируется к требованию</li>
+              <li>Контракты API согласованы с потребителями</li>
+              <li>План тестирования покрывает все критерии приёмки</li>
+            </ul>
+          </div>
+          <p class="ret-line"><b>Возврат:</b> 3 → 2 при пробелах в требованиях; 4 → 3, если решение оказалось нереализуемым. Повторные возвраты 3 → 2 означают, что этап 2 закрывают слишком рано.</p>
+        </div>
+      </article>
+
+      <!-- ЭТАП 4 -->
+      <article class="stage" id="s4">
+        <div class="stage-head">
+          <div class="num">04</div>
+          <div>
+            <h2>Разработка</h2>
+            <p class="goal">Получить работающий код, покрытый тестами, и воспроизводимую версионированную сборку — то есть то, что можно проверять, а не то, что «вроде готово».</p>
+            <span class="owner">Владелец результата: <b>Разработчик</b></span>
+          </div>
+        </div>
+        <div class="io">
+          <div>
+            <h3>Вход</h3>
+            <ul>
+              <li><span class="tag">A7</span>Архитектурное решение, <span class="tag">A8</span>ADR, <span class="tag">A9</span>контракты.</li>
+              <li><span class="tag">A10</span>Задачи с оценками и выполненными критериями готовности.</li>
+              <li>Доступ к репозиторию, среде сборки и стандарту кодирования.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <ul>
+              <li><span class="tag">A12</span><b>Код в репозитории</b> с модульными и интеграционными тестами.</li>
+              <li><span class="tag">A13</span><b>Сборка с версией:</b> воспроизводимый артефакт, прошедший конвейер.</li>
+              <li><span class="tag">A14</span><b>Техническая документация и changelog</b> к версии.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="checklists">
+          <div class="cl">
+            <h3>Чек-лист входа <span>проверяет разработчик</span></h3>
+            <ul>
+              <li class="must">Архитектурное решение A7 и ADR A8 доступны</li>
+              <li class="must">Контракты API A9 согласованы с потребителями</li>
+              <li class="must">Задача A10 не больше 3 дней, критерии приёмки понятны</li>
+              <li class="must">Есть доступ к репозиторию, конвейеру и стандарту кодирования</li>
+            </ul>
+          </div>
+          <div class="cl">
+            <h3>Чек-лист выхода <span>принимает этап 5</span></h3>
+            <ul>
+              <li class="must">Код A12 соответствует архитектуре и стандарту кодирования</li>
+              <li class="must">Модульные и интеграционные тесты покрывают критерии приёмки</li>
+              <li class="must">Code review пройдено, замечания закрыты</li>
+              <li class="must">Конвейер зелёный: сборка, тесты, статический анализ</li>
+              <li class="must">Сборка A13 версионирована и воспроизводима</li>
+              <li class="must">Changelog и документация A14 обновлены</li>
+              <li>Диаграмма компонентов или классов, если архитектура менялась<span class="mark rec">рекомендация</span></li>
+              <li>Схема миграций базы данных<span class="mark rec">рекомендация</span></li>
+            </ul>
+            <p class="cl-note">Диаграммы на этом этапе не обязательны: изменение архитектуры фиксируется в ADR, а не в новой схеме.</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="cols">
+            <div>
+              <h3>Что нужно знать участнику</h3>
+              <table>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <tbody>
+                  <tr><td class="role">Разработчик<small>владелец этапа</small></td><td>Язык и фреймворк; стандарт кодирования; модульное и интеграционное тестирование; ветвление и code review; безопасность приложений; предметная область.</td><td>Реализует задачи, пишет тесты вместе с кодом, проводит самопроверку, готовит pull request, доводит сборку до зелёного конвейера.</td></tr>
+                  <tr><td class="role">Архитектор<br>решения</td><td>Архитектура и паттерны; качество кода; технический долг.</td><td>Ревью pull request на соответствие решению, разбор отклонений, контроль долга.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Рекомендуемая последовательность</h3>
+              <ol class="seq">
+                <li>Взять задачу, проверить критерии готовности, уточнить критерии приёмки.</li>
+                <li>Создать ветку по соглашению команды.</li>
+                <li>Реализовать минимальными шагами, не смешивая задачи в одном изменении.</li>
+                <li>Писать тесты вместе с кодом, а не после.</li>
+                <li>Локально прогнать линтер, тесты и сборку.</li>
+                <li>Провести самопроверку диффа до отправки.</li>
+                <li>Открыть pull request: что изменено, зачем, как проверять, какие риски.</li>
+                <li>Пройти code review и внести правки.</li>
+                <li>Дождаться зелёного конвейера: сборка, тесты, статический анализ.</li>
+                <li>Смержить, поднять версию, обновить changelog и документацию.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="done">
+            <h3>Готово, если</h3>
+            <ul class="chk">
+              <li>Конвейер зелёный, сборка воспроизводима и версионирована</li>
+              <li>Code review пройдено, замечания закрыты</li>
+              <li>Тесты покрывают критерии приёмки</li>
+              <li>Изменения отражены в changelog и документации</li>
+            </ul>
+          </div>
+          <p class="ret-line"><b>Возврат:</b> 5 → 4 по дефектам. Их количество на единицу функциональности — прямая метрика качества этого этапа.</p>
+        </div>
+      </article>
+
+      <!-- ЭТАП 5 -->
+      <article class="stage" id="s5">
+        <div class="stage-head">
+          <div class="num">05</div>
+          <div>
+            <h2>Проверка качества (внутреннее тестирование)</h2>
+            <p class="goal">Доказать, что сборка соответствует ФТТ, до того как её увидит заказчик. Задача этапа — найти дефекты дешевле, чем их найдёт приёмка или пользователь.</p>
+            <span class="owner">Владелец результата: <b>Тестировщик</b></span>
+          </div>
+        </div>
+        <div class="io">
+          <div>
+            <h3>Вход</h3>
+            <ul>
+              <li><span class="tag">A13</span>Сборка с версией и перечнем изменений.</li>
+              <li><span class="tag">A4</span>ФТТ с критериями приёмки, <span class="tag">A5</span>трассировка.</li>
+              <li><span class="tag">A11</span>План тестирования, тестовые данные и среда.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <ul>
+              <li><span class="tag">A15</span><b>Отчёт о тестировании:</b> покрытие требований, статистика дефектов, открытые риски, рекомендация о передаче.</li>
+              <li><span class="tag">A16</span><b>Регрессионный набор и автотесты</b>, пригодные для повторного прогона.</li>
+              <li><span class="tag">A17</span><b>Журнал дефектов</b> с severity, шагами воспроизведения и статусами.</li>
+              <li>Release candidate — сборка, допущенная к приёмке.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="checklists">
+          <div class="cl">
+            <h3>Чек-лист входа <span>проверяет тестировщик</span></h3>
+            <ul>
+              <li class="must">Сборка A13 с версией и перечнем изменений</li>
+              <li class="must">ФТТ A4 с критериями приёмки и трассировка A5</li>
+              <li class="must">План тестирования A11 с составом проверок</li>
+              <li class="must">Среда и тестовые данные подготовлены</li>
+              <li class="must">Регрессионный набор актуален</li>
+            </ul>
+          </div>
+          <div class="cl">
+            <h3>Чек-лист выхода <span>принимает этап 6</span></h3>
+            <ul>
+              <li class="must">Все критерии приёмки проверены, результат отражён в отчёте A15</li>
+              <li class="must">Нет открытых блокирующих и критических дефектов</li>
+              <li class="must">Журнал дефектов A17 актуален, severity проставлен</li>
+              <li class="must">Регрессионный набор и автотесты A16 воспроизводимы</li>
+              <li class="must">Release candidate зафиксирован</li>
+              <li class="must">Рекомендация о передаче на приёмку дана письменно</li>
+              <li>Матрица покрытия требований тестами<span class="mark rec">рекомендация</span></li>
+            </ul>
+            <p class="cl-note">Обязательных диаграмм нет: покрытие подтверждается трассировкой A5 и отчётом, матрица покрытия — удобное дополнение.</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="cols">
+            <div>
+              <h3>Что нужно знать участнику</h3>
+              <table>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <tbody>
+                  <tr><td class="role">Тестировщик<small>владелец этапа</small></td><td>Тест-дизайн (классы эквивалентности, граничные значения, попарное покрытие); виды и уровни тестирования; автоматизация; чтение требований и кода; инструменты дефект-трекинга.</td><td>Планирует проверки, проектирует тесты из критериев приёмки, прогоняет, регистрирует дефекты, готовит отчёт и рекомендацию.</td></tr>
+                  <tr><td class="role">Аналитик</td><td>Требования, бизнес-сценарии, трассировка.</td><td>Снимает неоднозначности, подтверждает, что сценарии покрывают требования.</td></tr>
+                  <tr><td class="role">Архитектор<br>решения</td><td>Архитектура, производительность, безопасность.</td><td>Разбирает сложные дефекты, оценивает нефункциональные риски.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Рекомендуемая последовательность</h3>
+              <ol class="seq">
+                <li>Проверить готовность сборки: версия, состав изменений, среда.</li>
+                <li>Составить тест-план: что, где, чем и когда проверяется.</li>
+                <li>Спроектировать проверки из критериев приёмки, а не из кода.</li>
+                <li>Прогнать функциональные сценарии и регрессионный набор.</li>
+                <li>Выполнить нефункциональные проверки по плану: нагрузка, безопасность, совместимость.</li>
+                <li>Регистрировать дефекты с шагами воспроизведения и severity.</li>
+                <li>Провести ретест и повторный регресс после исправлений.</li>
+                <li>Собрать отчёт: покрытие, открытые дефекты, риски, рекомендация.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="done">
+            <h3>Готово, если</h3>
+            <ul class="chk">
+              <li>Все критерии приёмки проверены, покрытие отражено в отчёте</li>
+              <li>Нет открытых блокирующих и критических дефектов</li>
+              <li>Регрессионный набор воспроизводим</li>
+              <li>Решение о передаче на приёмку зафиксировано</li>
+            </ul>
+          </div>
+          <p class="ret-line"><b>Возврат:</b> 5 → 4 по каждому дефекту. Если дефекты находят на этапе 6 или в продуктивной среде, это escaped defects — самая дорогая категория потерь.</p>
+        </div>
+      </article>
+
+      <!-- ЭТАП 6 -->
+      <article class="stage" id="s6">
+        <div class="stage-head">
+          <div class="num">06</div>
+          <div>
+            <h2>Приёмочное тестирование</h2>
+            <p class="goal">Получить от заказчика подтверждение, что результат решает его задачу, и письменное разрешение выпускать версию пользователям.</p>
+            <span class="owner">Владелец результата: <b>Проектный офис</b></span>
+          </div>
+        </div>
+        <div class="io">
+          <div>
+            <h3>Вход</h3>
+            <ul>
+              <li>Release candidate и <span class="tag">A15</span>отчёт о тестировании.</li>
+              <li><span class="tag">A3</span>БТ и <span class="tag">A4</span>ФТТ как основа приёмочных сценариев.</li>
+              <li>Среда, приближенная к продуктивной, и тестовые данные.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <ul>
+              <li><span class="tag">A18</span><b>Протокол приёмочного тестирования:</b> сценарии, результаты, замечания.</li>
+              <li><span class="tag">A19</span><b>Акт приёмки</b> или мотивированный отказ с перечнем замечаний.</li>
+              <li><span class="tag">A20</span><b>Разрешение на релиз</b> с зафиксированной версией.</li>
+              <li>Обновлённый бэклог замечаний: дефекты, изменения объёма, пожелания.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="checklists">
+          <div class="cl">
+            <h3>Чек-лист входа <span>проверяет проектный офис</span></h3>
+            <ul>
+              <li class="must">Разрешение на приёмку согласовано, дата назначена</li>
+              <li class="must">Release candidate и отчёт A15 переданы</li>
+              <li class="must">БТ A3 и ФТТ A4 доступны как основа сценариев</li>
+              <li class="must">Приёмочные сценарии согласованы заранее</li>
+              <li class="must">Среда, близкая к продуктивной, и данные готовы</li>
+            </ul>
+          </div>
+          <div class="cl">
+            <h3>Чек-лист выхода <span>принимает этап 7</span></h3>
+            <ul>
+              <li class="must">Протокол A18 содержит все сценарии и результаты</li>
+              <li class="must">Каждое замечание классифицировано: дефект, изменение объёма, пожелание</li>
+              <li class="must">Дефекты переданы на этап 4, изменения — на этап 2</li>
+              <li class="must">Акт A19 подписан или оформлен мотивированный отказ</li>
+              <li class="must">Разрешение на релиз A20 выдано с указанием версии</li>
+            </ul>
+            <p class="cl-note">Диаграммы не требуются: приёмка идёт по текстовым сценариям из БТ и ФТТ.</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="cols">
+            <div>
+              <h3>Что нужно знать участнику</h3>
+              <table>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <tbody>
+                  <tr><td class="role">Проектный<br>офис<small>владелец этапа</small></td><td>Договорные рамки и критерии приёмки; управление ожиданиями; порядок фиксации решения.</td><td>Организует приёмку, ведёт протокол, фиксирует решение, разводит расхождения по категориям.</td></tr>
+                  <tr><td class="role">Тестировщик</td><td>Приёмочные сценарии; среда и данные; порядок прогона.</td><td>Готовит среду и данные, поддерживает прогон, фиксирует результаты.</td></tr>
+                  <tr><td class="role">Бизнес-<br>заказчик</td><td>Свой процесс, свои сценарии работы, критерии полезности.</td><td>Проверяет на реальных сценариях, подписывает акт или формулирует замечания.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Рекомендуемая последовательность</h3>
+              <ol class="seq">
+                <li>Согласовать приёмочный план и сценарии до начала прогона.</li>
+                <li>Подготовить среду, близкую к продуктивной, и данные.</li>
+                <li>Провести демонстрацию и прогон сценариев с заказчиком.</li>
+                <li>Зафиксировать каждое замечание и классифицировать его: дефект, изменение объёма, пожелание.</li>
+                <li>Дефекты вернуть на этап 4; изменения — на этап 2 с оценкой.</li>
+                <li>Проверить исправления повторно.</li>
+                <li>Подписать протокол и акт либо оформить мотивированный отказ.</li>
+                <li>Выдать разрешение на релиз с указанием версии.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="done">
+            <h3>Готово, если</h3>
+            <ul class="chk">
+              <li>Все приёмочные сценарии пройдены и отражены в протоколе</li>
+              <li>Каждое замечание имеет категорию, решение и владельца</li>
+              <li>Акт подписан или оформлен мотивированный отказ</li>
+              <li>Разрешение на релиз зафиксировано</li>
+            </ul>
+          </div>
+          <p class="ret-line"><b>Возврат:</b> 6 → 4 по дефектам, 6 → 2 по новым требованиям. Новое требование не «допихивается» в текущий релиз без оценки и приоритизации.</p>
+        </div>
+      </article>
+
+      <!-- ЭТАП 7 -->
+      <article class="stage" id="s7">
+        <div class="stage-head">
+          <div class="num">07</div>
+          <div>
+            <h2>Развёртывание (публикация) для пользователей</h2>
+            <p class="goal">Доставить проверенную версию пользователям без потери качества, с наблюдаемостью и возможностью отката. Здесь же начинается следующий виток улучшений.</p>
+            <span class="owner">Владелец результата: <b>DevOps</b></span>
+          </div>
+        </div>
+        <div class="io">
+          <div>
+            <h3>Вход</h3>
+            <ul>
+              <li><span class="tag">A20</span>Разрешение на релиз, <span class="tag">A13</span>сборка.</li>
+              <li>План релиза, окно, план отката, готовность миграций.</li>
+              <li>Черновик релиз-нот и материалов для пользователей.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <ul>
+              <li>Работающая продуктивная версия и обновлённый реестр конфигураций.</li>
+              <li><span class="tag">A21</span><b>Релиз-ноты</b> и <span class="tag">A22</span><b>инструкции, обучение</b> пользователей.</li>
+              <li><span class="tag">A23</span><b>Отчёт о релизе:</b> метрики первых дней, инциденты, отклонения от плана.</li>
+              <li><span class="tag">A24</span><b>Протокол ретроспективы</b> и <span class="tag">A25</span><b>кайдзен-бэклог</b> улучшений.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="checklists">
+          <div class="cl">
+            <h3>Чек-лист входа <span>проверяет DevOps</span></h3>
+            <ul>
+              <li class="must">Разрешение на релиз A20 с указанием версии</li>
+              <li class="must">Сборка A13 и артефакт доступны в хранилище</li>
+              <li class="must">План релиза, окно и план отката согласованы</li>
+              <li class="must">Миграции данных проверены на копии</li>
+              <li class="must">Мониторинг и оповещения настроены</li>
+            </ul>
+          </div>
+          <div class="cl">
+            <h3>Чек-лист выхода <span>принимает кайдзен-контур</span></h3>
+            <ul>
+              <li class="must">Продуктивная версия развёрнута, реестр конфигураций обновлён</li>
+              <li class="must">Smoke-тесты пройдены, метрики в целевых границах</li>
+              <li class="must">Релиз-ноты A21 опубликованы</li>
+              <li class="must">Инструкции и обучение A22 переданы пользователям</li>
+              <li class="must">Отчёт о релизе A23 содержит инциденты и отклонения</li>
+              <li class="must">Ретроспектива A24 проведена, улучшения A25 заведены</li>
+              <li>Схема окружений и потока доставки<span class="mark rec">рекомендация</span></li>
+            </ul>
+            <p class="cl-note">Обязательных диаграмм нет: достаточно реестра конфигураций и плана отката.</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="cols">
+            <div>
+              <h3>Что нужно знать участнику</h3>
+              <table>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <tbody>
+                  <tr><td class="role">DevOps<small>владелец этапа</small></td><td>Конвейеры сборки и доставки; инфраструктура как код; стратегии выпуска (сине-зелёный, канареечный); миграции данных; мониторинг, логирование, оповещения; процедура отката.</td><td>Планирует и выполняет релиз, обеспечивает наблюдаемость, отвечает за откат и восстановление.</td></tr>
+                  <tr><td class="role">Проектный<br>офис</td><td>Коммуникации с пользователями, поддержка, порядок обращений.</td><td>Информирует пользователей, организует обучение и приём обращений после релиза.</td></tr>
+                  <tr><td class="role">Разработчик<br>и тестировщик</td><td>Устройство системы, smoke-набор, диагностика.</td><td>Дежурят на релизе: проверяют ключевые сценарии, разбирают инциденты. В базовой матрице участия эта связь не зафиксирована — см. рекомендации к модели.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Рекомендуемая последовательность</h3>
+              <ol class="seq">
+                <li>Согласовать окно релиза и план отката.</li>
+                <li>Проверить готовность: разрешение, артефакт, миграции, конфигурация.</li>
+                <li>Сделать резервную копию и зафиксировать точку возврата.</li>
+                <li>Выполнить выпуск поэтапно: канареечно или сине-зелёным способом.</li>
+                <li>Прогнать smoke-тесты на продуктивной среде.</li>
+                <li>Наблюдать ключевые метрики, ошибки и задержки.</li>
+                <li>Опубликовать релиз-ноты, провести обучение, открыть канал обращений.</li>
+                <li>Вести режим повышенного внимания согласованный срок, разбирать инциденты.</li>
+                <li>Провести ретроспективу и пополнить кайдзен-бэклог.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="done">
+            <h3>Готово, если</h3>
+            <ul class="chk">
+              <li>Сервис доступен, smoke-тесты пройдены</li>
+              <li>Метрики находятся в целевых границах</li>
+              <li>Релиз-ноты опубликованы, пользователи проинформированы</li>
+              <li>Ретроспектива проведена, улучшения внесены в бэклог</li>
+            </ul>
+          </div>
+          <p class="ret-line"><b>Возврат:</b> откат при деградации, затем 7 → 4 с разбором причин. Каждый откат — вход в кайдзен-контур, а не только инцидент.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="block" id="artifacts">
+      <div class="sec-head">
+        <span class="sec-num">Реестр</span>
+        <h2>Что именно передаётся между этапами</h2>
+        <p>Артефакт считается существующим, только если у него есть владелец, версия и место хранения. «Обсудили на встрече» артефактом не является.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Код</th><th>Артефакт</th><th>Создаёт</th><th>Потребляет</th><th>Что фиксирует</th></tr></thead>
+          <tbody>
+            <tr><td class="code">A1</td><td>Карточка идеи</td><td>1</td><td>2</td><td>Проблему, цель, метрику, границы, решение о запуске</td></tr>
+            <tr><td class="code">A2</td><td>Реестр идей</td><td>1</td><td>Портфель, 2</td><td>Статус и приоритет инициатив</td></tr>
+            <tr><td class="code">A3</td><td>Бизнес-требования (БТ)</td><td>2</td><td>3, 6</td><td>Зачем, для кого, KPI, ограничения</td></tr>
+            <tr><td class="code">A4</td><td>Функционально-технические требования (ФТТ)</td><td>2</td><td>3, 4, 5, 6</td><td>Функции, сценарии, критерии приёмки, нефункциональные требования</td></tr>
+            <tr><td class="code">A5</td><td>Матрица трассировки</td><td>2, обновляют 3 и 5</td><td>5, 6</td><td>Связь идея → требование → тест</td></tr>
+            <tr><td class="code">A6</td><td>Приоритизированный бэклог</td><td>2</td><td>3, планирование</td><td>Порядок работ и оценку порядка величины</td></tr>
+            <tr><td class="code">A7</td><td>Архитектурное решение</td><td>3</td><td>4, сопровождение</td><td>Компоненты, интеграции, размещение</td></tr>
+            <tr><td class="code">A8</td><td>Запись об архитектурном решении (ADR)</td><td>3</td><td>4, 5</td><td>Решение, альтернативы, последствия</td></tr>
+            <tr><td class="code">A9</td><td>Модель данных и контракты API</td><td>3</td><td>4, 5</td><td>Структуры данных и интерфейсы</td></tr>
+            <tr><td class="code">A10</td><td>Декомпозиция задач с оценками</td><td>3</td><td>4</td><td>Объём работ, зависимости, оценку</td></tr>
+            <tr><td class="code">A11</td><td>План тестирования</td><td>3</td><td>5, 6</td><td>Что, где и как проверяется</td></tr>
+            <tr><td class="code">A12</td><td>Код и автоматические тесты</td><td>4</td><td>5, 7</td><td>Реализацию и её проверяемость</td></tr>
+            <tr><td class="code">A13</td><td>Сборка с версией</td><td>4</td><td>5, 6, 7</td><td>Воспроизводимый артефакт поставки</td></tr>
+            <tr><td class="code">A14</td><td>Техническая документация и changelog</td><td>4</td><td>5, 7</td><td>Состав изменений и устройство системы</td></tr>
+            <tr><td class="code">A15</td><td>Отчёт о тестировании</td><td>5</td><td>6, 7</td><td>Покрытие, дефекты, риски, рекомендацию</td></tr>
+            <tr><td class="code">A16</td><td>Регрессионный набор и автотесты</td><td>5</td><td>5, 7</td><td>Повторяемость проверок</td></tr>
+            <tr><td class="code">A17</td><td>Журнал дефектов</td><td>5</td><td>4, 6</td><td>Дефекты, severity, статусы</td></tr>
+            <tr><td class="code">A18</td><td>Протокол приёмочного тестирования</td><td>6</td><td>7, проектный офис</td><td>Сценарии, результаты, замечания</td></tr>
+            <tr><td class="code">A19</td><td>Акт приёмки или мотивированный отказ</td><td>6</td><td>7, заказчик</td><td>Юридически значимое решение</td></tr>
+            <tr><td class="code">A20</td><td>Разрешение на релиз</td><td>6</td><td>7</td><td>Версию, допущенную к выпуску</td></tr>
+            <tr><td class="code">A21</td><td>Релиз-ноты</td><td>7</td><td>Пользователи</td><td>Что изменилось и как этим пользоваться</td></tr>
+            <tr><td class="code">A22</td><td>Инструкции и материалы обучения</td><td>7</td><td>Пользователи, поддержка</td><td>Порядок работы после релиза</td></tr>
+            <tr><td class="code">A23</td><td>Отчёт о релизе и метрики</td><td>7</td><td>Кайдзен-контур</td><td>Факт выпуска, инциденты, отклонения</td></tr>
+            <tr><td class="code">A24</td><td>Протокол ретроспективы</td><td>7</td><td>Кайдзен-контур</td><td>Наблюдения, причины, решения</td></tr>
+            <tr><td class="code">A25</td><td>Кайдзен-бэклог улучшений</td><td>7</td><td>Все этапы, стандарт</td><td>Улучшения с владельцем, сроком и метрикой</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="samples-note">Код A1–A25 служебный: он нужен для ссылок в чек-листах и трассировке. В тексте, на совещаниях и в протоколах артефакт называется по имени — «карточка идеи», «протокол приёмки».</p>
+    </section>
+
+    <section class="block" id="diagrams">
+      <div class="sec-head">
+        <span class="sec-num">Диаграммы</span>
+        <h2>Что обязательно, а что рекомендация</h2>
+        <p>Методология не требует рисовать схему ради схемы. Обязательных диаграмм две: контекст и контейнеры решения на этапе 3 и модель данных при наличии хранилища. Остальные перечислены как рекомендации и не блокируют переход между этапами.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Этап</th><th>Диаграмма</th><th>Статус</th><th>Где фиксируется</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Схема процесса AS-IS</td><td>Рекомендация</td><td>A1, приложение</td></tr>
+            <tr><td>1</td><td>Контекстная схема прецедентов: акторы и бизнес-прецеденты, без границы системы; согласуется с заказчиком</td><td>Рекомендация</td><td>A1</td></tr>
+            <tr><td>2</td><td>Бизнес-процесс «как есть» и «как должно быть» (BPMN)</td><td>Рекомендация</td><td>A3, A4</td></tr>
+            <tr><td>2</td><td>Диаграмма прецедентов системы: уточнение схемы этапа 1 — граница системы, сценарии, критерии приёмки</td><td>Рекомендация</td><td>A4</td></tr>
+            <tr><td>3</td><td>Контекст и контейнеры решения (C4)</td><td><b>Обязательно</b></td><td>A7</td></tr>
+            <tr><td>3</td><td>ER-модель данных</td><td><b>Обязательно</b> при наличии хранилища</td><td>A9</td></tr>
+            <tr><td>3</td><td>Диаграмма последовательности для сложных сценариев</td><td>Рекомендация</td><td>A9</td></tr>
+            <tr><td>4</td><td>Диаграмма компонентов или классов, если архитектура менялась</td><td>Рекомендация</td><td>A14</td></tr>
+            <tr><td>4</td><td>Схема миграций базы данных</td><td>Рекомендация</td><td>A14</td></tr>
+            <tr><td>5</td><td>Матрица покрытия требований тестами</td><td>Рекомендация</td><td>A15</td></tr>
+            <tr><td>6</td><td>Диаграммы не требуются</td><td>—</td><td>Приёмка идёт по текстовым сценариям</td></tr>
+            <tr><td>7</td><td>Схема окружений и потока доставки</td><td>Рекомендация</td><td>A23</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="samples-note">Схема прецедентов живёт в двух состояниях: на этапе 1 — бизнес-уровень для согласования с заказчиком, на этапе 2 — системный уровень с границей и критериями приёмки. Это одна схема, а не две разные.</p>
+      <p class="cl-note" style="margin-left:0">Итого: две обязательные позиции, девять рекомендаций и один этап без диаграмм. Если диаграмма обязательна, без неё чек-лист выхода не закрывается.</p>
+    </section>
+
+    <section class="block" id="samples">
+      <div class="sec-head">
+        <span class="sec-num">Примеры</span>
+        <h2>Семь артефактов в заполненном виде</h2>
+        <p>Семь артефактов описывают один проект — «Согласование заявок на закупку» — и одну итерацию. Поэтому номера требований, проверок и дефектов переходят из примера в пример, а не появляются заново.</p>
+        <p class="samples-route"><b>Сквозной маршрут:</b> карточка идеи И-14 → требования ФТТ-2.1 и ФТТ-2.2 → решение ADR-02 → отчёт по версии 1.4.0 → приёмка ПС-01…ПС-03 → улучшение процесса.</p>
+      </div>
+
+      <div class="samples">
+        <article class="sample">
+          <div class="sample-head"><span class="code">A1 · этап 1</span><b>Карточка идеи</b></div>
+          <div class="sample-body">
+            <dl>
+              <dt>Идея</dt><dd>И-14, четырнадцатая запись в реестре идей. Проект «Согласование заявок на закупку»</dd>
+              <dt>Проблема</dt><dd>Нет единого статуса, вложения теряются, срок согласования в среднем 6 рабочих дней</dd>
+              <dt>Кто затронут</dt><dd>Инициаторы заявок, отдел закупок, финансовый контроль</dd>
+              <dt>Как справляются</dt><dd>Письмо с вложением, ручной контроль в таблице, напоминания по телефону</dd>
+              <dt>Цель и метрика</dt><dd>Сократить средний срок согласования с 6 до 2 рабочих дней (БТ-3) за квартал после запуска</dd>
+              <dt>Границы</dt><dd>Заявки до 500 000 ₽; договорной контур и бюджетирование не входят</dd>
+              <dt>Прецеденты, черновик</dt><dd>Подать заявку, согласовать, отклонить с причиной, уведомить инициатора — согласованы с заказчиком на совещании</dd>
+              <dt>Решение</dt><dd>go; владелец — руководитель закупок; 20.11.2026</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="sample">
+          <div class="sample-head"><span class="code">A4 · этап 2</span><b>Требование с критериями приёмки</b></div>
+          <div class="sample-body">
+            <dl>
+              <dt>Требование</dt><dd>ФТТ-2.1 «Статус заявки в списке», раздел 2 «Заявки»</dd>
+              <dt>Связано с</dt><dd>Потребность И-14, бизнес-требование БТ-3</dd>
+              <dt>Пользовательская история</dt><dd>Как инициатор заявки, я хочу видеть её статус и ответственного, чтобы не выяснять это по телефону</dd>
+              <dt>Приоритет</dt><dd>Высокий, входит в релиз 1.4.0</dd>
+              <dt>Критерии приёмки</dt>
+              <dd>
+                <ul>
+                  <li class="mono">TC-07. Дано: заявка отправлена. Когда: открыт список заявок. Тогда: видны статус и ответственный.</li>
+                  <li class="mono">TC-08. Дано: статус изменился. Когда: инициатор обновил страницу. Тогда: новый статус виден не позднее 60 секунд.</li>
+                  <li class="mono">TC-09. Дано: заявка отклонена. Когда: открыта карточка. Тогда: причина отклонения отображается обязательно.</li>
+                </ul>
+              </dd>
+              <dt>Нефункциональное требование</dt><dd>Страница списка открывается не дольше 2 секунд при 50 одновременных пользователях</dd>
+              <dt>Соседнее требование</dt><dd>ФТТ-2.2 «Хранение и скачивание файлов», проверка TC-11</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="sample">
+          <div class="sample-head"><span class="code">A5 · этапы 2–5</span><b>Строка матрицы трассировки</b></div>
+          <div class="sample-body">
+            <table>
+              <thead><tr><th>Потребность бизнеса</th><th>Бизнес-требование</th><th>Функциональное требование</th><th>Проверка</th></tr></thead>
+              <tbody>
+                <tr><td>Сократить срок согласования заявок (И-14)</td><td>Согласование укладывается в 2 рабочих дня (БТ-3)</td><td>Инициатор видит статус и ответственного (ФТТ-2.1)</td><td>Статус и ответственный видны в списке (TC-07)</td></tr>
+                <tr><td>Сократить срок согласования заявок (И-14)</td><td>Согласование укладывается в 2 рабочих дня (БТ-3)</td><td>Статус обновляется без задержки (ФТТ-2.1)</td><td>Новый статус виден за 60 секунд (TC-08)</td></tr>
+                <tr><td>Не терять вложения в заявках (И-14)</td><td>Все файлы хранятся в карточке заявки (БТ-4)</td><td>Файлы загружаются и скачиваются из карточки (ФТТ-2.2)</td><td>Загрузка и скачивание файла до 20 МБ (TC-11)</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">Код в скобках — адрес для ссылок, читается название. Колонки идут от потребности к проверке, поэтому строку можно прочитать вслух.</p>
+          </div>
+        </article>
+
+        <article class="sample">
+          <div class="sample-head"><span class="code">A8 · этап 3</span><b>Запись об архитектурном решении</b></div>
+          <div class="sample-body">
+            <dl>
+              <dt>Контекст</dt><dd>ФТТ-2.1 требует видимости статуса за 60 секунд; нагрузка низкая, команда 4 человека</dd>
+              <dt>Решение</dt><dd>ADR-02. Отдельный сервис статусов, изменения публикуются через очередь событий</dd>
+              <dt>Альтернативы</dt><dd>Опрос базы — проще, но нагрузка и задержка; синхронный вызов из интерфейса — выше связность и хуже отказоустойчивость</dd>
+              <dt>Последствия</dt><dd>Плюс: наблюдаемость и развязка компонентов. Минус: новая инфраструктурная единица. Задержка обновления не больше 60 секунд</dd>
+              <dt>Статус</dt><dd>Принято; пересмотр при росте нагрузки в 5 раз</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="sample">
+          <div class="sample-head"><span class="code">A15 · этап 5</span><b>Отчёт о тестировании</b></div>
+          <div class="sample-body">
+            <dl>
+              <dt>Версия</dt><dd>1.4.0, сборка от 30.11.2026</dd>
+              <dt>Объём</dt><dd>ФТТ-2.1 «Статус заявки в списке», ФТТ-2.2 «Хранение и скачивание файлов»</dd>
+              <dt>Покрытие</dt><dd>42 из 42 критериев приёмки, включая TC-07, TC-08, TC-09 и TC-11</dd>
+              <dt>Дефекты</dt><dd>Блокирующих и критичных нет; 1 средний открыт — DEF-212, уведомление приходит позже 5 минут; 3 закрыто</dd>
+              <dt>Регресс</dt><dd>118 из 120 автоматических проверок пройдено, 2 нестабильные помечены</dd>
+              <dt>Рекомендация</dt><dd>Передать на приёмочное тестирование</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="sample">
+          <div class="sample-head"><span class="code">A18 · этап 6</span><b>Протокол приёмочного тестирования</b></div>
+          <div class="sample-body">
+            <p class="hint" style="margin:0 0 8px">Версия 1.4.0, приёмка 03.12.2026.</p>
+            <table>
+              <thead><tr><th>Сценарий</th><th>Результат</th><th>Замечание</th></tr></thead>
+              <tbody>
+                <tr><td>Согласование заявки (ПС-01)</td><td>Пройден</td><td>—</td></tr>
+                <tr><td>Отклонение с указанием причины (ПС-02)</td><td>Пройден</td><td>—</td></tr>
+                <tr><td>Уведомление инициатору (ПС-03)</td><td>Не пройден</td><td>Письмо приходит позже 5 минут; дефект DEF-212</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">Итог: принять с условием закрытия DEF-212 до выпуска 1.4.0. Подписи: заказчик, проектный офис, 03.12.2026.</p>
+          </div>
+        </article>
+
+        <article class="sample">
+          <div class="sample-head"><span class="code">A25 · кайдзен</span><b>Запись об улучшении</b></div>
+          <div class="sample-body">
+            <dl>
+              <dt>Наблюдение</dt><dd>На релизе 1.4.0 (И-14) шесть возвратов с этапа 5 на этап 4, из них четыре — из-за отсутствия подготовленных тестовых данных</dd>
+              <dt>Метрика до</dt><dd>6 возвратов за итерацию, из них 4 по причине данных</dd>
+              <dt>Изменение</dt><dd>Аналитик готовит набор данных на этапе 3, тестировщик проверяет его на входе этапа 5</dd>
+              <dt>Метрика после</dt><dd>2 возврата за итерацию, замер на двух итерациях</dd>
+              <dt>Решение</dt><dd>Закрепить в чек-листе этапа 3; владелец — аналитик; проверка через квартал</dd>
+            </dl>
+          </div>
+        </article>
+      </div>
+
+      <p class="samples-note">Значения в примерах условные: показан формат и уровень детализации, а не фактические данные. В рабочем документе на месте примеров — данные проекта.</p>
+    </section>
+
+    <section class="block" id="matrix">
+      <div class="sec-head">
+        <span class="sec-num">Матрица</span>
+        <h2>Кто за что отвечает</h2>
+        <p>Матрица повторяет распределение из промта. Нажмите на роль, чтобы подсветить её участие по всем этапам.</p>
+      </div>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <caption class="skip">Матрица участия ролей в этапах</caption>
+          <thead>
+            <tr>
+              <th scope="col">Роль</th>
+              <th scope="col">1. Идея</th>
+              <th scope="col">2. БТ / ФТТ</th>
+              <th scope="col">3. Проектирование</th>
+              <th scope="col">4. Разработка</th>
+              <th scope="col">5. Проверка качества</th>
+              <th scope="col">6. Приёмка</th>
+              <th scope="col">7. Развёртывание</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-role="po">
+              <th scope="row"><button type="button" aria-pressed="false">Проектный офис<span class="legend">подразделение</span></button></th>
+              <td class="m-o">О</td><td class="m-u">У</td><td>—</td><td>—</td><td>—</td><td class="m-o">О</td><td>—</td>
+            </tr>
+            <tr data-role="analyst">
+              <th scope="row"><button type="button" aria-pressed="false">Аналитик<span class="legend">роль</span></button></th>
+              <td>—</td><td class="m-o">О</td><td class="m-u">У</td><td>—</td><td class="m-k">К</td><td>—</td><td>—</td>
+            </tr>
+            <tr data-role="dev">
+              <th scope="row"><button type="button" aria-pressed="false">Разработчик<span class="legend">роль</span></button></th>
+              <td>—</td><td>—</td><td class="m-u">У</td><td class="m-o">О</td><td>—</td><td>—</td><td>—</td>
+            </tr>
+            <tr data-role="solarch">
+              <th scope="row"><button type="button" aria-pressed="false">Архитектор решения<span class="legend">роль</span></button></th>
+              <td>—</td><td class="m-k">К</td><td>—</td><td class="m-k">К</td><td class="m-k">К</td><td>—</td><td>—</td>
+            </tr>
+            <tr data-role="sysarch">
+              <th scope="row"><button type="button" aria-pressed="false">Системный архитектор<span class="legend">роль</span></button></th>
+              <td>—</td><td>—</td><td class="m-o">О</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            </tr>
+            <tr data-role="qa">
+              <th scope="row"><button type="button" aria-pressed="false">Тестировщик<span class="legend">роль</span></button></th>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td class="m-o">О</td><td class="m-u">У</td><td>—</td>
+            </tr>
+            <tr data-role="devops">
+              <th scope="row"><button type="button" aria-pressed="false">DevOps<span class="legend">роль</span></button></th>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="m-o">О</td>
+            </tr>
+            <tr data-role="customer">
+              <th scope="row"><button type="button" aria-pressed="false">Бизнес-заказчик<span class="legend">внешний участник</span></button></th>
+              <td class="m-u">У</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="m-o">О</td><td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="m-legend">
+        <span><i class="o">О</i> отвечает за результат этапа</span>
+        <span><i class="u">У</i> выполняет работу</span>
+        <span><i class="k">К</i> привлекается для ревью или консультации</span>
+        <span><i>—</i> не участвует</span>
+      </p>
+    </section>
+
+    <section class="block" id="kaizen">
+      <div class="sec-head">
+        <span class="sec-num">Кайдзен</span>
+        <h2>Как замкнуть семь этапов в цикл</h2>
+        <p>Линейный поток сам по себе не улучшается: дефекты и потери просто повторяются из итерации в итерацию. Улучшение появляется, когда у процесса есть три петли обратной связи разного масштаба.</p>
+      </div>
+
+      <div class="loops">
+        <div class="loop">
+          <span class="lv">Петля 1</span>
+          <h3>Передача без потерь</h3>
+          <p>Выход этапа N проверяется по чек-листу входа этапа N+1 до передачи. Нет чек-листа — нет передачи. Так дефект останавливается на границе, а не через два этапа.</p>
+          <span class="when">Постоянно, на каждой передаче</span>
+        </div>
+        <div class="loop">
+          <span class="lv">Петля 2</span>
+          <h3>Итерационное улучшение</h3>
+          <p>После релиза — ретроспектива по фактам: где возникли возвраты, где выросли сроки. Выбираются одно-два улучшения, у каждого владелец, срок и метрика.</p>
+          <span class="when">После каждого релиза</span>
+        </div>
+        <div class="loop">
+          <span class="lv">Петля 3</span>
+          <h3>Пересмотр стандарта</h3>
+          <p>Накопленные метрики показывают, какие правила методологии работают, а какие мешают. Меняются шаблоны, чек-листы и сама эта схема — с новой редакцией.</p>
+          <span class="when">Раз в квартал</span>
+        </div>
+      </div>
+
+      <h3 class="sub">Цикл PDCA в применении к процессу</h3>
+      <ul class="pdca">
+        <li><b>Plan.</b> Собрать метрики и факты возвратов, выбрать гипотезу улучшения и целевую метрику.
+          <span class="when">Артефакты: протокол ретроспективы (A24), кайдзен-бэклог (A25). После релиза и раз в квартал.</span></li>
+        <li><b>Do.</b> Провести улучшение в ограниченном объёме: один этап, одна команда, одна итерация.
+          <span class="when">Артефакт: кайдзен-бэклог (A25). Следующая итерация.</span></li>
+        <li><b>Check.</b> Сравнить метрику с базовым значением, зафиксированным до изменения.
+          <span class="when">Артефакты: отчёт о релизе (A23), кайдзен-бэклог (A25). Через одну-две итерации.</span></li>
+        <li><b>Act.</b> Закрепить в стандарте и шаблонах либо откатить и записать вывод.
+          <span class="when">Артефакт: новая редакция методологии. По результату проверки.</span></li>
+      </ul>
+
+      <h3 class="sub">Метрики: что измерять, чтобы улучшения были обоснованными</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Метрика</th><th>Что показывает</th><th>Где считается</th><th>Желаемое направление</th></tr></thead>
+          <tbody>
+            <tr><td>Время этапа (lead time)</td><td>Сколько времени артефакт идёт от готового входа до готового выхода</td><td>Даты создания и приёмки артефактов</td><td>Снижать</td></tr>
+            <tr><td>Доля возвратов пары этапов</td><td>Качество работы этапа-источника</td><td>Журнал возвратов</td><td>Снижать</td></tr>
+            <tr><td>Пропущенные дефекты (escaped defects)</td><td>Доля дефектов, найденных на приёмке, в релизе или в продуктивной среде</td><td>Журнал дефектов (A17), инциденты</td><td>Снижать</td></tr>
+            <tr><td>Готовность требований</td><td>Доля требований с критерием приёмки и трассировкой</td><td>ФТТ (A4), матрица трассировки (A5)</td><td>Довести до 100 %</td></tr>
+            <tr><td>Соблюдение критериев готовности</td><td>Доля задач, взятых в работу без нарушения входа</td><td>Выборка задач этапа 4</td><td>Повышать</td></tr>
+            <tr><td>Доля неуспешных релизов</td><td>Доля выпусков, потребовавших отката или горячего исправления</td><td>Отчёт о релизе (A23)</td><td>Снижать</td></tr>
+            <tr><td>Время восстановления после инцидента</td><td>Устойчивость эксплуатации</td><td>Мониторинг и инциденты</td><td>Снижать</td></tr>
+            <tr><td>Замыкание улучшений</td><td>Доля улучшений, доведённых до подтверждённого эффекта</td><td>Кайдзен-бэклог (A25)</td><td>Повышать</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rules">
+        <h3>Правила, без которых контур превращается в отчётность</h3>
+        <ol>
+          <li>Одновременно в работе не больше двух улучшений: иначе эффект не отличить от шума.</li>
+          <li>У улучшения есть базовое значение метрики до изменения, иначе результат не доказать.</li>
+          <li>Ретроспектива разбирает процесс, а не людей: вопрос «где система позволила ошибке пройти», а не «кто виноват».</li>
+          <li>Улучшение без владельца и срока не попадает в бэклог.</li>
+          <li>Изменение методологии — тоже эксперимент: гипотеза, метрика, срок проверки.</li>
+          <li>Устаревшее правило удаляется, а не обрастает исключениями.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block" id="archimate">
+      <div class="sec-head">
+        <span class="sec-num">Модель</span>
+        <h2>Рекомендации по доработке ArchiMate-модели</h2>
+        <p>Модель обновляется вручную, поэтому ниже — только то, что даёт аналитическую ценность: трассировка артефактов, возвраты и контур улучшений.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>№</th><th>Что сейчас в модели</th><th>Что доработать</th><th>Зачем это анализу</th></tr></thead>
+          <tbody>
+            <tr><td class="code">1</td><td>Все восемь участников описаны как BusinessActor</td><td>«Аналитик», «Разработчик», «Тестировщик», «DevOps», «Архитектор решения», «Системный архитектор» — как BusinessRole; «Проектный офис» оставить BusinessActor</td><td>Роли переиспользуются при появлении новых команд, подразделение остаётся одно</td></tr>
+            <tr><td class="code">2</td><td>Артефактов в модели нет</td><td>Добавить A1–A25 как BusinessObject со связями доступа: этап создаёт (write), следующий читает (read)</td><td>Видно, кто производит документ, а не только кто «участвует в процессе»</td></tr>
+            <tr><td class="code">3</td><td>Семь отдельных ValueStream</td><td>Один ValueStream «Разработка и поставка» с семью стадиями через Grouping</td><td>Ценность создаётся сквозным потоком, а не семью независимыми</td></tr>
+            <tr><td class="code">4</td><td>Только линейные Flow между этапами</td><td>FeedbackRelationship или TriggeringRelationship для пар 5 → 4, 6 → 4, 6 → 2, 3 → 2</td><td>Модель перестанет утверждать, что переделок не бывает, и покажет их источники</td></tr>
+            <tr><td class="code">5</td><td>Контура улучшений нет</td><td>BusinessProcess «Ретроспектива и улучшение» со ServingRelationship на все семь этапов</td><td>Модель начнёт описывать развитие процесса, а не только производство</td></tr>
+            <tr><td class="code">6</td><td>Связи «роль — этап» нарисованы напрямую</td><td>Ввести BusinessService «Приёмка», «Тестирование», «Релиз» и связать роли с этапами через Serving</td><td>Меньше связей, выше переиспользуемость, проще читать диаграмму</td></tr>
+            <tr><td class="code">7</td><td>«Разработчик» и «Тестировщик» не связаны с этапом 7</td><td>Добавить Serving на «Развёртывание» либо зафиксировать это как сознательное ограничение методологии</td><td>Устраняет расхождение модели с фактической поддержкой релиза и smoke-проверок</td></tr>
+            <tr><td class="code">8</td><td>Папки Application и Technology пусты</td><td>Сборку A13, конвейер и среду эксплуатации описать как ApplicationComponent и Node</td><td>Появится связь процесса с инфраструктурой и эксплуатацией</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cl-note" style="margin-left:0">Модель обновляется вручную, поэтому приоритет — пункты 2, 4 и 5: без артефактов, возвратов и контура улучшений анализ по модели даст только линейную схему.</p>
+    </section>
+
+    <section class="block" id="basis">
+      <div class="sec-head">
+        <span class="sec-num">Основания</span>
+        <h2>На чём построена схема</h2>
+      </div>
+      <div class="basis">
+        <p>Методология соединяет итерационный подход с процессным. Этапы и их входы-выходы опираются на группы процессов жизненного цикла из ГОСТ Р ИСО/МЭК 12207, характеристики качества — на ГОСТ Р ИСО/МЭК 25010 и ISO 9126, а контур улучшений — на цикл PDCA и практику кайдзен.</p>
+        <ul>
+          <li>ГОСТ Р ИСО/МЭК 12207-99 — процессы жизненного цикла программных средств: договорные, основные, вспомогательные, организационные.</li>
+          <li>ГОСТ Р ИСО/МЭК 25010-2015 — модель качества продукта: функциональная полнота, производительность, совместимость, удобство использования, надёжность, безопасность, сопровождаемость, переносимость.</li>
+          <li>ISO 9126 — предшествующая модель качества, полезна как источник формулировок нефункциональных требований.</li>
+          <li>Royce, 1970 — исходное описание каскадной модели и её рисков; объясняет, зачем в схеме появились возвраты и итерации.</li>
+          <li>PDCA (У. Шухарт, У. Деминг) и кайдзен — цикл непрерывного улучшения процесса.</li>
+        </ul>
+        <p class="disclaimer">Документ описывает рабочую методологию организации, а не нормативный стандарт. Ссылки на ГОСТ приведены как основания терминологии и состава проверок, а не как утверждение о сертификации.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Методология разработки · редакция 1.0</span>
+    <span>Семь этапов, контур кайдзен, реестр артефактов</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var printBtn = document.getElementById("printBtn");
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute("href"));
+  }).filter(Boolean);
+
+  function setActive(id) {
+    links.forEach(function (a) {
+      var on = a.getAttribute("href") === "#" + id;
+      if (on) { a.setAttribute("aria-current", "true"); }
+      else { a.removeAttribute("aria-current"); }
+    });
+  }
+
+  if ("IntersectionObserver" in window && sections.length) {
+    var visible = new Map();
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+      });
+      var best = null, bestRatio = 0;
+      visible.forEach(function (ratio, id) {
+        if (ratio > bestRatio) { bestRatio = ratio; best = id; }
+      });
+      if (best) { setActive(best); }
+    }, { rootMargin: "-96px 0px -55% 0px", threshold: [0, 0.15, 0.4, 0.75] });
+    sections.forEach(function (s) { observer.observe(s); });
+  }
+
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".matrix tbody tr"));
+  rows.forEach(function (row) {
+    var btn = row.querySelector("button");
+    if (!btn) { return; }
+    btn.addEventListener("click", function () {
+      var active = row.classList.contains("is-active");
+      rows.forEach(function (r) {
+        r.classList.remove("is-active");
+        var b = r.querySelector("button");
+        if (b) { b.setAttribute("aria-pressed", "false"); }
+      });
+      if (!active) {
+        row.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

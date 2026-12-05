@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ключевые объекты кода — архитектурная документация</title>
+<meta name="description" content="Десять ключевых объектов кода: назначение, диаграммы, расположение по слоям и примеры. По ним планируется задача, строится UML и распределяется внимание на ревью.">
+<style>
+  :root{
+    --paper:#faf9f6;
+    --panel:#ffffff;
+    --ink:#15181d;
+    --muted:#6b7280;
+    --rule:#e5e3dd;
+    --accent:#0b5d4e;
+    --accent-soft:#e7f1ee;
+    --code-bg:#11161d;
+    --code-ink:#e6e8ea;
+    --code-dim:#8b97a6;
+    --note:#8a4b1f;
+    --mono:"JetBrains Mono",Consolas,"Cascadia Mono","SF Mono",ui-monospace,monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:.6rem 1rem;z-index:99}
+  .skip:focus{left:1rem;top:1rem}
+
+  /* ---------- masthead ---------- */
+  .masthead{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#ffffff 0%,var(--paper) 100%)}
+  .masthead-inner{max-width:1250px;margin:0 auto;padding:clamp(2.4rem,5vw,4.2rem) clamp(1.1rem,4vw,2.5rem) clamp(1.8rem,3vw,2.6rem)}
+  .kicker{margin:0 0 .9rem;font:600 .74rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{margin:0 0 .7rem;font-size:clamp(2rem,5.2vw,3.2rem);line-height:1.06;letter-spacing:-.025em;font-weight:650}
+  .lede{margin:0;max-width:62ch;font-size:clamp(1rem,1.5vw,1.14rem);color:#3f4653}
+  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0 0;padding:0}
+  .chips li{font:500 .78rem/1 var(--mono);color:var(--accent);background:var(--accent-soft);border:1px solid #cfe3dd;border-radius:999px;padding:.45rem .8rem}
+
+  /* ---------- layout ---------- */
+  .shell{max-width:1250px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem) 5rem;display:grid;grid-template-columns:216px minmax(0,1fr);gap:clamp(1.4rem,3vw,2.6rem);align-items:start}
+  .toc{position:sticky;top:1.5rem;padding:2.2rem 0 0;font-size:.9rem}
+  .toc h2{margin:0 0 .7rem;font:600 .72rem/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+  .toc li{margin:0}
+  .toc a{display:flex;gap:.55rem;padding:.4rem .2rem .4rem .75rem;color:#4a5260;text-decoration:none;border-left:2px solid transparent;margin-left:-1px;line-height:1.35}
+  .toc a span{font:500 .72rem/1.5 var(--mono);color:#9aa1ab;min-width:1.3em}
+  .toc a:hover{color:var(--ink)}
+  .toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .toc a.active span{color:var(--accent)}
+  .toc .toc-extra{margin-top:1rem;padding-left:.75rem;display:flex;flex-direction:column;gap:.35rem}
+  .toc .toc-extra a{display:block;padding:.15rem 0;border:0;margin:0;font-size:.85rem}
+
+  main{padding-top:2.2rem;min-width:0}
+
+  /* ---------- intro ---------- */
+  .intro{border:1px solid var(--rule);border-radius:14px;background:var(--panel);padding:1.5rem 1.6rem}
+  .intro h2{margin:0 0 .6rem;font-size:1.05rem;letter-spacing:-.01em}
+  .intro p{margin:0 0 .8rem;color:#3f4653}
+  .intro p:last-child{margin-bottom:0}
+  .bound{display:grid;gap:.55rem;margin:.9rem 0 0;padding:0;list-style:none}
+  .bound li{display:grid;grid-template-columns:8.4rem minmax(0,1fr);gap:.8rem;font-size:.94rem;color:#3f4653;padding-top:.55rem;border-top:1px dashed var(--rule)}
+  .bound b{font:600 .74rem/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+  /* ---------- object sections ---------- */
+  .obj{margin:clamp(2.6rem,5vw,4rem) 0 0;scroll-margin-top:1.2rem}
+  .obj-head{display:flex;align-items:baseline;gap:.9rem;flex-wrap:wrap;padding-bottom:.7rem;border-bottom:2px solid var(--ink)}
+  .obj-head .num{font:600 .9rem/1 var(--mono);color:#a9b0ba}
+  .obj-head h2{margin:0;font-size:clamp(1.35rem,2.4vw,1.72rem);letter-spacing:-.02em;line-height:1.2}
+  .obj-head .layer{margin-left:auto;font:600 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:.35rem .55rem}
+  .purpose{margin:1.1rem 0 0;font-size:1.02rem;color:#242a33}
+  .purpose b{font-weight:650}
+  .rules{margin:1.2rem 0 0;background:#fdfcf8;border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:.9rem 1.1rem}
+  .rules h3{margin:0 0 .45rem;font:600 .74rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .rules ul{margin:0;padding-left:1.05rem}
+  .rules li{margin:.3rem 0;font-size:.95rem;color:#313742}
+  .rules code{font-size:.88em}
+  dl.meta{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem;margin:1.2rem 0 0;padding:.9rem 0 0;border-top:1px solid var(--rule)}
+  dl.meta>div{margin:0 0 .6rem}
+  dl.meta dt{margin:0 0 .15rem;font:600 .72rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  dl.meta dd{margin:0;font-size:.94rem;color:#313742}
+  code{font-family:var(--mono);font-size:.84em;background:#eeece6;border-radius:4px;padding:.1em .38em;color:#2a3038}
+  dl.meta code{background:transparent;padding:0;color:var(--accent);font-size:.86em}
+
+  /* ---------- code ---------- */
+  figure.code{margin:1.1rem 0 0}
+  figure.code figcaption{display:flex;gap:.6rem;align-items:center;font:500 .74rem/1 var(--mono);color:var(--muted);padding:0 0 .45rem .2rem}
+  figure.code figcaption .lang{color:var(--accent);font-weight:600;letter-spacing:.04em}
+  pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:1.05rem 1.15rem;white-space:pre-wrap;overflow-wrap:break-word;font-family:var(--mono);font-size:.79rem;line-height:1.66;tab-size:4;border:1px solid #1d2530}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  pre::-webkit-scrollbar{height:9px}
+  pre::-webkit-scrollbar-thumb{background:#2b3644;border-radius:9px}
+  .cm{color:#6f7c8c;font-style:normal}
+  .kw{color:#8fd0c0}
+  .st{color:#e3c08a}
+  .ty{color:#9dc1ea}
+
+  .note{margin:1rem 0 0;font-size:.92rem;color:#5c4529;background:#fdf6ec;border:1px solid #f0dfc4;border-radius:10px;padding:.8rem 1rem}
+  .note b{color:var(--note)}
+
+  /* ---------- table ---------- */
+  .table-wrap{margin:1.1rem 0 0;overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+  thead th{text-align:left;font:600 .72rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:.8rem .9rem;border-bottom:1px solid var(--rule);background:#fbfaf6;white-space:nowrap}
+  tbody td{padding:.62rem .9rem;border-bottom:1px solid #f0eee8;color:#313742;vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+  tbody td:first-child{font-weight:600;color:var(--ink)}
+  tbody tr:hover td{background:#fbfaf6}
+
+  /* ---------- checklist ---------- */
+  .checklist{list-style:none;margin:1.1rem 0 0;padding:0;display:grid;gap:.55rem}
+  .checklist li{position:relative;padding:.75rem .95rem .75rem 2.5rem;background:var(--panel);border:1px solid var(--rule);border-radius:10px;font-size:.95rem;color:#313742}
+  .checklist li::before{content:"";position:absolute;left:.95rem;top:1.05rem;width:.62rem;height:.62rem;border:2px solid var(--accent);border-radius:3px}
+  .checklist b{color:var(--ink)}
+
+  footer{margin-top:3.4rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+
+  @media (max-width:980px){
+    .shell{grid-template-columns:minmax(0,1fr);padding-bottom:3.5rem}
+    .toc{position:static;padding-top:1.2rem;border-bottom:1px solid var(--rule);padding-bottom:1rem}
+    .toc ol{display:flex;flex-wrap:wrap;gap:.2rem;border-left:0}
+    .toc li{flex:0 0 auto}
+    .toc a{border-left:0;border-bottom:2px solid transparent;padding:.25rem .5rem}
+    .toc a.active{border-left:0;border-bottom-color:var(--accent)}
+    .toc .toc-extra{flex-direction:row;flex-wrap:wrap;gap:.8rem;padding-left:0}
+    main{padding-top:1.4rem}
+    dl.meta{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .bound li{grid-template-columns:1fr;gap:.15rem}
+    pre{font-size:.78rem;padding:.9rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+  @media print{
+    .toc{display:none}
+    .shell{display:block;max-width:none;padding:0}
+    .masthead-inner{padding:0 0 1rem}
+    body{background:#fff;font-size:10.5pt}
+    pre{background:#f4f4f2;color:#111;border:1px solid #ddd;white-space:pre-wrap;word-break:break-word}
+    .cm{color:#666}.kw{color:#064}.st{color:#7a4a00}.ty{color:#123f80}
+    .obj{break-inside:avoid-page}
+    .obj-head{border-bottom-width:1px}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">Архитектура ПО · Моя формализация</p>
+    <h1>Ключевые объекты кода</h1>
+    <p class="lede">Десять объектов, на которых держится архитектура. По ним планируется задача, строится UML и распределяется основное внимание на ревью. Всё остальное в коде — детали их реализации.</p>
+    <ul class="chips">
+      <li>10 объектов</li>
+      <li>C# · примеры</li>
+      <li>Domain · Application · Infrastructure</li>
+      <li>UML — по надобности</li>
+    </ul>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="toc">
+    <h2>Содержание</h2>
+    <ol>
+      <li><a href="#use-case"><span>01</span>Use Case</a></li>
+      <li><a href="#entity"><span>02</span>Entity</a></li>
+      <li><a href="#value-object"><span>03</span>ValueObject</a></li>
+      <li><a href="#domain-service"><span>04</span>Domain Service</a></li>
+      <li><a href="#storage"><span>05</span>Storage</a></li>
+      <li><a href="#params"><span>06</span>ParametersObject</a></li>
+      <li><a href="#dto"><span>07</span>Dto</a></li>
+      <li><a href="#args"><span>08</span>Args</a></li>
+      <li><a href="#view"><span>09</span>View</a></li>
+      <li><a href="#fields"><span>10</span>Fields</a></li>
+    </ol>
+    <div class="toc-extra">
+      <a href="#map">Как не перепутать</a>
+      <a href="#review">Фокус на ревью</a>
+    </div>
+  </aside>
+
+  <main id="main">
+
+    <section class="intro" aria-labelledby="intro-h">
+      <h2 id="intro-h">Как читать этот раздел</h2>
+      <p>Ключевой объект — это тип кода с фиксированной ролью. Задача планируется как список таких объектов: что создаём, что меняем, что затрагиваем по касательной. UML рисуется только там, где он отвечает на вопрос, который иначе придётся задавать словами. На ревью смотрят в первую очередь на них, а не на форматирование.</p>
+      <p>Для каждого объекта зафиксированы пять вещей: назначение, предполагаемые диаграммы, расположение по слоям и пример кода.</p>
+      <ul class="bound">
+        <li><b>Домен</b><span>Entity, ValueObject, Domain Service — правила и инварианты.</span></li>
+        <li><b>Приложение</b><span>Use Case, Args, View и порты Storage — сценарий и его контракты.</span></li>
+        <li><b>Периферия</b><span>Dto, ParametersObject, Fields, реализации Storage — передача, хранение, доступ к данным без правил.</span></li>
+        <li><b>Граница</b><span>Наружу уходят только Args, View и Dto. Entity публичным контрактом не является.</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 01 Use Case ============ -->
+    <section class="obj" id="use-case">
+      <div class="obj-head">
+        <span class="num">01</span>
+        <h2>Use Case</h2>
+        <span class="layer">Application</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Один бизнес-сценарий — один класс. Оркестрирует: принять вход, загрузить сущности через Storage, вызвать доменное поведение, сохранить, собрать ответ. Бизнес-правил не содержит.</p>
+
+      <div class="rules">
+        <h3>Правила линейности</h3>
+        <ul>
+          <li>тело метода — линейная последовательность глаголов: <i>найти → собрать → сохранить → зафиксировать → вернуть</i>;</li>
+          <li><b>нет</b> <code>foreach</code>/<code>for</code>/<code>while</code>, нет LINQ-проекций и агрегатов;</li>
+          <li>нет маппинга, расчётов, форматирования, разбора строк;</li>
+          <li>нет ветвлений, кроме guard-проверок, прерывающих сценарий;</li>
+          <li>всё перечисленное делегируется: цикл и сборка — в Factory/Assembler, расчёт — в Domain Service или VO, маппинг ответа — в <code>View.From</code>;</li>
+          <li>выход — самостоятельный результат (<code>View</code>), а не «поправленная» Entity: если результат осмыслен только в связке с соседними вызовами, это шаг, а не сценарий;</li>
+          <li>невалидность агрегата прерывает сценарий одной guard-проверкой (<code>IsValid</code>), а не разбором ошибок по месту.</li>
+        </ul>
+      </div>
+
+      <p class="note"><b>Граница сценария.</b> Use Case в чистой архитектуре — завершённый бизнес-сценарий с понятным входом и выходом. Если метод «что-то поправил в Entity и вернул её же», а смысл появляется только в связке с соседями, — сценарий перестал быть сценарием, стал шагом, и смысловая единица размазалась.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Use Case diagram (актор → сценарий, границы системы); Sequence diagram (контроллер → Use Case → Storage/домен).</dd></div>
+        <div><dt>Слой</dt><dd><code>Application/UseCases/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> CreateOrderUseCase.cs — сценарий читается сверху вниз</figcaption>
+<pre><code><span class="kw">public sealed class</span> <span class="ty">CreateOrderUseCase</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">ICustomerStorage</span> _customers;
+    <span class="cm">// сборка агрегата из Args — здесь, не в сценарии</span>
+    <span class="kw">private readonly</span> <span class="ty">IOrderFactory</span> _factory;
+    <span class="kw">private readonly</span> <span class="ty">IOrderStorage</span> _orders;
+    <span class="kw">private readonly</span> <span class="ty">IUnitOfWork</span> _uow;
+
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">OrderView</span>&gt; Execute(<span class="ty">CreateOrderArgs</span> args, <span class="ty">CancellationToken</span> ct)
+    {
+        <span class="kw">var</span> customer = <span class="kw">await</span> _customers.Find(args.CustomerId, ct)
+            ?? <span class="kw">throw new</span> <span class="ty">NotFoundException</span>(<span class="st">"Клиент не найден"</span>);
+
+        <span class="kw">var</span> order = _factory.Create(customer, args.Lines);
+        <span class="cm">// guard: невалидный агрегат дальше не идёт</span>
+        <span class="kw">if</span> (!order.IsValid) <span class="kw">throw new</span> <span class="ty">ValidationException</span>(order.Issues);
+
+        <span class="kw">await</span> _orders.Add(order, ct);
+        <span class="kw">await</span> _uow.Commit(ct);
+
+        <span class="kw">return</span> OrderView.From(order, customer);
+    }
+}</code></pre>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> OrderFactory.cs — цикл никуда не исчез, он переехал туда, где ему место</figcaption>
+<pre><code><span class="kw">internal sealed class</span> <span class="ty">OrderFactory</span> : <span class="ty">IOrderFactory</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">IClock</span> _clock;
+
+    <span class="kw">public</span> <span class="ty">Order</span> Create(<span class="ty">Customer</span> customer, <span class="ty">IReadOnlyList</span>&lt;<span class="ty">CreateOrderLineArgs</span>&gt; lines)
+    {
+        <span class="kw">var</span> order = Order.Create(customer.Id, _clock.Today);
+        <span class="kw">foreach</span> (<span class="kw">var</span> line <span class="kw">in</span> lines)
+            order.AddLine(
+                line.ProductId, Quantity.Of(line.Quantity), Money.Of(line.Price));
+        <span class="kw">return</span> order;
+    }
+}</code></pre>
+      </figure>
+    </section>
+
+    <!-- ============ 02 Entity ============ -->
+    <section class="obj" id="entity">
+      <div class="obj-head">
+        <span class="num">02</span>
+        <h2>Entity</h2>
+        <span class="layer">Domain</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Объект с идентичностью и жизненным циклом: держит поведение и защищает инварианты. Изменение — только через методы. Каждая Entity несёт флаг валидного состояния: по нему внешний код видит, можно ли с объектом работать и какие правила нарушены. Невалидный объект дальше не идёт.</p>
+
+      <div class="rules">
+        <h3>Правила</h3>
+        <ul>
+          <li><b>все свойства Entity помещаются в <code>record</code></b> (<code>OrderData</code>) — без поведения и без проверок; Entity — тонкая обёртка над ним: правила, переходы статусов, защита инвариантов;</li>
+          <li><b>свойства, которые приходят из БД, — отдельным <code>record</code> внутри основного</b> (<code>OrderData.DbData</code>): маппинг из БД и прикладные поля не перемешиваются;</li>
+          <li>record неизменяем (<code>init</code>), поэтому его можно спокойно отдавать наружу и маппить напрямую из БД и тестов — без конструкторов на десять параметров и «мешанины свойств»;</li>
+          <li><b>никаких публичных свойств-прослоек</b> (<code>public OrderId Id =&gt; _data.DbData.Id</code>): Entity не выходит наружу, дублировать данные незачем;</li>
+          <li>состояние заменяется целиком (<code>with</code>), поэтому частично обновлённым оно не бывает; для мапперов — <code>Snapshot()</code>;</li>
+          <li><b>флаг валидного состояния обязателен</b>: Entity накапливает нарушения (<code>Issues</code>) и отдаёт <code>IsValid</code>; метод, который не может применить изменение, фиксирует причину с кодом, а не падает молча;</li>
+          <li>внешний код проверяет <code>IsValid</code> перед сохранением и передачей дальше — ошибки видно, их можно разобрать по кодам, работа с невалидным объектом исключена;</li>
+          <li>публичными остаются только осмысленные доменные вопросы (<code>CanSubmit()</code>, <code>IsValid</code>, <code>Issues</code>), а не геттеры полей.</li>
+        </ul>
+      </div>
+
+      <p class="purpose"><b>Два разрешённых варианта хранения состояния</b> — выбрать один на контекст и не смешивать:</p>
+      <ul class="bound" style="margin-top:.6rem">
+        <li><b>Вариант 1</b><span>record внутри (<code>private OrderData _data</code>): состояние полностью скрыто, наружу только <code>Snapshot()</code>. Строже, лучше для сложных инвариантов.</span></li>
+        <li><b>Вариант 2</b><span>record снаружи (<code>public OrderData Data { get; private set; }</code>): читается свободно, меняет только Entity. Удобнее для отладки и маппинга, меньше прокладок.</span></li>
+      </ul>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Class diagram парой: <code>Entity</code> (поведение) ↔ <code>State</code> (данные); State machine — для статусов.</dd></div>
+        <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> OrderData.cs — все свойства Entity в record, поля из БД — вложенным record</figcaption>
+<pre><code><span class="cm">// свойства, которые приходят из БД</span>
+<span class="kw">public sealed record</span> <span class="ty">OrderDbData</span>(
+    <span class="ty">OrderId</span> Id,
+    <span class="ty">CustomerId</span> CustomerId,
+    <span class="ty">OrderStatus</span> Status,
+    <span class="ty">DateTime</span> CreatedAt);
+
+<span class="cm">// все свойства Entity</span>
+<span class="kw">public sealed record</span> <span class="ty">OrderData</span>(
+    <span class="ty">OrderDbData</span> DbData,
+    <span class="ty">IReadOnlyList</span>&lt;<span class="ty">OrderLine</span>&gt; Lines);</code></pre>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> Вариант 1 — record внутри, наружу только Snapshot()</figcaption>
+<pre><code><span class="kw">public sealed record</span> <span class="ty">OrderIssue</span>(<span class="kw">string</span> Code, <span class="kw">string</span> Message);
+
+<span class="kw">public sealed class</span> <span class="ty">Order</span>
+{
+    <span class="cm">// все свойства Entity — в record, данные из БД — вложенным record</span>
+    <span class="kw">private</span> <span class="ty">OrderData</span> _data;
+    <span class="kw">private readonly</span> <span class="ty">List</span>&lt;<span class="ty">OrderIssue</span>&gt; _issues = <span class="kw">new</span>();
+
+    <span class="kw">public bool</span> IsValid =&gt; _issues.Count == 0;
+    <span class="kw">public</span> <span class="ty">IReadOnlyList</span>&lt;<span class="ty">OrderIssue</span>&gt; Issues =&gt; _issues;
+
+    <span class="kw">public</span> Order(<span class="ty">OrderData</span> data) =&gt;
+        _data = data ?? <span class="kw">throw new</span> <span class="ty">ArgumentNullException</span>(<span class="kw">nameof</span>(data));
+
+    <span class="kw">public static</span> <span class="ty">Order</span> Create(<span class="ty">CustomerId</span> customerId, <span class="ty">DateOnly</span> today) =&gt;
+        <span class="kw">new</span>(<span class="kw">new</span> <span class="ty">OrderData</span>(
+            <span class="kw">new</span> <span class="ty">OrderDbData</span>(
+                OrderId.New(), customerId, OrderStatus.Draft, <span class="ty">DateTime</span>.UtcNow),
+            <span class="ty">Array</span>.Empty&lt;<span class="ty">OrderLine</span>&gt;()));
+
+    <span class="kw">public bool</span> CanSubmit() =&gt;
+        _data.DbData.Status == OrderStatus.Draft &amp;&amp; _data.Lines.Count &gt; 0;
+
+    <span class="kw">public void</span> AddLine(<span class="ty">ProductId</span> productId, <span class="ty">Quantity</span> qty, <span class="ty">Money</span> price)
+    {
+        <span class="kw">if</span> (_data.DbData.Status != OrderStatus.Draft)
+        {
+            Fail(<span class="st">"order.status"</span>, <span class="st">"Заказ уже отправлен"</span>);
+            <span class="kw">return</span>;
+        }
+
+        <span class="kw">if</span> (_data.Lines.Count &gt;= MaxLines)
+        {
+            Fail(<span class="st">"order.lines"</span>, <span class="st">$"Не более {MaxLines} позиций"</span>);
+            <span class="kw">return</span>;
+        }
+
+        _data = _data <span class="kw">with</span>
+        {
+            Lines = [.. _data.Lines, <span class="kw">new</span> <span class="ty">OrderLine</span>(productId, qty, price)]
+        };
+    }
+
+    <span class="kw">public void</span> Submit()
+    {
+        <span class="kw">if</span> (!CanSubmit())
+        {
+            Fail(<span class="st">"order.empty"</span>, <span class="st">"Заказ нельзя отправить"</span>);
+            <span class="kw">return</span>;
+        }
+
+        _data = _data <span class="kw">with</span>
+        {
+            DbData = _data.DbData <span class="kw">with</span> { Status = OrderStatus.Submitted }
+        };
+    }
+
+    <span class="kw">public</span> <span class="ty">OrderData</span> Snapshot() =&gt; _data;
+
+    <span class="kw">private void</span> Fail(<span class="kw">string</span> code, <span class="kw">string</span> message) =&gt;
+        _issues.Add(<span class="kw">new</span> <span class="ty">OrderIssue</span>(code, message));
+}</code></pre>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> Вариант 2 — record снаружи, меняет его только Entity</figcaption>
+<pre><code><span class="kw">public sealed class</span> <span class="ty">Order</span>
+{
+    <span class="cm">// читать можно, менять — только Entity</span>
+    <span class="kw">public</span> <span class="ty">OrderData</span> Data { <span class="kw">get</span>; <span class="kw">private set</span>; }
+
+    <span class="kw">private readonly</span> <span class="ty">List</span>&lt;<span class="ty">OrderIssue</span>&gt; _issues = <span class="kw">new</span>();
+
+    <span class="kw">public bool</span> IsValid =&gt; _issues.Count == 0;
+    <span class="kw">public</span> <span class="ty">IReadOnlyList</span>&lt;<span class="ty">OrderIssue</span>&gt; Issues =&gt; _issues;
+
+    <span class="kw">public</span> Order(<span class="ty">OrderData</span> data) =&gt;
+        Data = data ?? <span class="kw">throw new</span> <span class="ty">ArgumentNullException</span>(<span class="kw">nameof</span>(data));
+
+    <span class="kw">public static</span> <span class="ty">Order</span> Create(<span class="ty">CustomerId</span> customerId, <span class="ty">DateOnly</span> today) =&gt;
+        <span class="kw">new</span>(<span class="kw">new</span> <span class="ty">OrderData</span>(
+            <span class="kw">new</span> <span class="ty">OrderDbData</span>(
+                OrderId.New(), customerId, OrderStatus.Draft, <span class="ty">DateTime</span>.UtcNow),
+            <span class="ty">Array</span>.Empty&lt;<span class="ty">OrderLine</span>&gt;()));
+
+    <span class="kw">public bool</span> CanSubmit() =&gt;
+        Data.DbData.Status == OrderStatus.Draft &amp;&amp; Data.Lines.Count &gt; 0;
+
+    <span class="kw">public void</span> AddLine(<span class="ty">ProductId</span> productId, <span class="ty">Quantity</span> qty, <span class="ty">Money</span> price)
+    {
+        <span class="kw">if</span> (Data.DbData.Status != OrderStatus.Draft)
+        {
+            Fail(<span class="st">"order.status"</span>, <span class="st">"Заказ уже отправлен"</span>);
+            <span class="kw">return</span>;
+        }
+
+        <span class="kw">if</span> (Data.Lines.Count &gt;= MaxLines)
+        {
+            Fail(<span class="st">"order.lines"</span>, <span class="st">$"Не более {MaxLines} позиций"</span>);
+            <span class="kw">return</span>;
+        }
+
+        Data = Data <span class="kw">with</span>
+        {
+            Lines = [.. Data.Lines, <span class="kw">new</span> <span class="ty">OrderLine</span>(productId, qty, price)]
+        };
+    }
+
+    <span class="kw">public void</span> Submit()
+    {
+        <span class="kw">if</span> (!CanSubmit())
+        {
+            Fail(<span class="st">"order.empty"</span>, <span class="st">"Заказ нельзя отправить"</span>);
+            <span class="kw">return</span>;
+        }
+
+        Data = Data <span class="kw">with</span>
+        {
+            DbData = Data.DbData <span class="kw">with</span> { Status = OrderStatus.Submitted }
+        };
+    }
+
+    <span class="kw">public</span> <span class="ty">OrderData</span> Snapshot() =&gt; Data;
+
+    <span class="kw">private void</span> Fail(<span class="kw">string</span> code, <span class="kw">string</span> message) =&gt;
+        _issues.Add(<span class="kw">new</span> <span class="ty">OrderIssue</span>(code, message));
+}</code></pre>
+      </figure>
+    </section>
+
+    <!-- ============ 03 ValueObject ============ -->
+    <section class="obj" id="value-object">
+      <div class="obj-head">
+        <span class="num">03</span>
+        <h2>ValueObject</h2>
+        <span class="layer">Domain</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Объект без идентичности, определяется значением, неизменяем. Смысл — в валидации при создании: невалидный VO в системе не существует. Заменяет примитивы (<code>decimal</code> → <code>Money</code>, <code>string</code> → <code>Email</code>).</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Class diagram с блоком инвариантов; для «богатых» VO — таблица «поле → правило».</dd></div>
+        <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/ValueObjects/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> Money.cs — все инварианты в точке создания</figcaption>
+<pre><code><span class="kw">public sealed record</span> <span class="ty">Money</span>
+{
+    <span class="kw">public decimal</span> Amount { <span class="kw">get</span>; }
+    <span class="kw">public</span> <span class="ty">Currency</span> Currency { <span class="kw">get</span>; }
+
+    <span class="kw">private</span> Money(<span class="kw">decimal</span> amount, <span class="ty">Currency</span> currency)
+    { Amount = amount; Currency = currency; }
+
+    <span class="kw">public static</span> <span class="ty">Money</span> Of(<span class="kw">decimal</span> amount, <span class="ty">Currency</span> currency = Currency.Rub)
+    {
+        <span class="kw">if</span> (amount &lt; 0) <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Сумма не может быть отрицательной"</span>);
+        <span class="kw">if</span> (<span class="kw">decimal</span>.Round(amount, 2) != amount)
+            <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Не более 2 знаков после запятой"</span>);
+        <span class="kw">return new</span> Money(amount, currency);
+    }
+
+    <span class="kw">public static readonly</span> <span class="ty">Money</span> Zero = <span class="kw">new</span>(0m, Currency.Rub);
+
+    <span class="kw">public static</span> <span class="ty">Money</span> <span class="kw">operator</span> +(<span class="ty">Money</span> a, <span class="ty">Money</span> b)
+    {
+        <span class="kw">if</span> (a.Currency != b.Currency) <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Сложение разных валют"</span>);
+        <span class="kw">return</span> Of(a.Amount + b.Amount, a.Currency);
+    }
+}</code></pre>
+      </figure>
+    </section>
+
+    <!-- ============ 04 Domain Service ============ -->
+    <section class="obj" id="domain-service">
+      <div class="obj-head">
+        <span class="num">04</span>
+        <h2>Domain Service</h2>
+        <span class="layer">Domain</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Доменное правило, не принадлежащее одной сущности: работает с несколькими агрегатами или зависит от политики. Stateless, без Storage и транзакций.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Class diagram (зависимости от сущностей и VO); Sequence diagram — когда правило распределено между объектами.</dd></div>
+        <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/Services/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> DiscountCalculator.cs</figcaption>
+<pre><code><span class="kw">public sealed class</span> <span class="ty">DiscountCalculator</span> : <span class="ty">IDiscountCalculator</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">IDiscountPolicy</span> _policy;
+
+    <span class="kw">public</span> <span class="ty">Money</span> Calculate(<span class="ty">OrderData</span> order, <span class="ty">CustomerSegment</span> segment)
+    {
+        <span class="kw">var</span> total = order.Lines.Aggregate(Money.Zero, (sum, l) =&gt; sum + l.Amount);
+        <span class="kw">if</span> (!_policy.IsEligible(total, segment)) <span class="kw">return</span> Money.Zero;
+
+        <span class="kw">var</span> rate = _policy.RateFor(segment, order.Lines.Count);
+        <span class="kw">return</span> Money.Of(<span class="kw">decimal</span>.Round(total.Amount * rate, 2));
+    }
+}</code></pre>
+      </figure>
+
+      <p class="note"><b>Признак, что это не Domain Service:</b> внутри появились <code>IOrderStorage</code>, <code>Commit</code> или <code>HttpClient</code>.</p>
+    </section>
+
+    <!-- ============ 05 Storage ============ -->
+    <section class="obj" id="storage">
+      <div class="obj-head">
+        <span class="num">05</span>
+        <h2>Storage</h2>
+        <span class="layer">Domain / Infrastructure</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Абстракция доступа к данным: БД, файлы, объектное хранилище, кэш, очередь, внешний сервис. Порт (интерфейс) объявляется в терминах доменных типов, реализация (адаптер) — в инфраструктуре. Storage умеет только найти, прочитать, записать, удалить: он не решает, <i>что</i> и <i>когда</i> сохранять (это Use Case), не содержит бизнес-правил и не подменяет транзакции (Unit of Work).</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Component diagram (порт → адаптер → хранилище); ER-диаграмма — для реляционной БД; Class diagram — для интерфейса порта.</dd></div>
+        <div><dt>Слой</dt><dd>порт: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/Abstractions/</code>; реализация: <code>Infrastructure/Persistence/</code>, <code>Infrastructure/Storage/&lt;Система&gt;/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> IOrderStorage.cs — порт: доменные типы, никаких ORM-сущностей и SQL</figcaption>
+<pre><code><span class="kw">public interface</span> <span class="ty">IOrderStorage</span>
+{
+    <span class="ty">Task</span>&lt;<span class="ty">Order</span>?&gt; Find(<span class="ty">OrderId</span> id, <span class="ty">CancellationToken</span> ct);
+    <span class="ty">Task</span>&lt;<span class="ty">IReadOnlyList</span>&lt;<span class="ty">Order</span>&gt;&gt; Find(<span class="ty">OrderSearchParams</span> p, <span class="ty">CancellationToken</span> ct);
+    <span class="ty">Task</span> Add(<span class="ty">Order</span> order, <span class="ty">CancellationToken</span> ct);
+    <span class="ty">Task</span> Update(<span class="ty">Order</span> order, <span class="ty">CancellationToken</span> ct);
+}</code></pre>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> EfOrderStorage.cs — адаптер: единственное место, знающее про БД, маппинг и SQL</figcaption>
+<pre><code><span class="kw">internal sealed class</span> <span class="ty">EfOrderStorage</span> : <span class="ty">IOrderStorage</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">AppDbContext</span> _db;
+
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">Order</span>?&gt; Find(<span class="ty">OrderId</span> id, <span class="ty">CancellationToken</span> ct)
+    {
+        <span class="kw">var</span> row = <span class="kw">await</span> _db.Orders.Include(o =&gt; o.Lines)
+                                  .AsNoTracking()
+                                  .FirstOrDefaultAsync(o =&gt; o.Id == id.Value, ct);
+        <span class="cm">// данные собираются во вложенный record напрямую</span>
+        <span class="kw">return</span> row <span class="kw">is null</span> ? <span class="kw">null</span> : <span class="kw">new</span> <span class="ty">Order</span>(OrderMapper.ToData(row));
+    }
+
+    <span class="kw">public async</span> <span class="ty">Task</span> Add(<span class="ty">Order</span> order, <span class="ty">CancellationToken</span> ct) =&gt;
+        <span class="kw">await</span> _db.Orders.AddAsync(OrderMapper.ToRow(order.Snapshot()), ct);
+}</code></pre>
+      </figure>
+
+      <p class="note"><b>Тот же порт для других видов:</b> <code>IFileStorage</code>, <code>IObjectStorage</code>, <code>IBankGateway</code> — интерфейс один по смыслу, реализаций может быть несколько (Postgres, S3, in-memory для тестов).</p>
+    </section>
+
+    <!-- ============ 06 ParametersObject ============ -->
+    <section class="obj" id="params">
+      <div class="obj-head">
+        <span class="num">06</span>
+        <h2>ParametersObject</h2>
+        <span class="layer">Внутренний вызов</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Именованный набор параметров <b>внутреннего</b> вызова (метод Storage, доменного сервиса, инфраструктуры): фильтры, пагинация, режимы. Убирает длинные списки аргументов и <code>bool</code>-флаги. Неизменяемый, без поведения.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Обычно не нужны; при большом наборе фильтров — таблица «параметр → тип → влияние на выборку».</dd></div>
+        <div><dt>Слой</dt><dd>рядом с тем, кто принимает: <code>Domain/&lt;Контекст&gt;/Queries/</code>, <code>Application/…</code>. За границу приложения не выходит.</dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> OrderSearchParams.cs</figcaption>
+<pre><code><span class="kw">public sealed record</span> <span class="ty">OrderSearchParams</span>(
+    <span class="ty">DateOnly</span>? From = <span class="kw">null</span>,
+    <span class="ty">DateOnly</span>? To = <span class="kw">null</span>,
+    <span class="ty">OrderStatus</span>? Status = <span class="kw">null</span>,
+    <span class="ty">Guid</span>? CustomerId = <span class="kw">null</span>,
+    <span class="kw">int</span> Page = 1,
+    <span class="kw">int</span> Size = 50);</code></pre>
+      </figure>
+    </section>
+
+    <!-- ============ 07 Dto ============ -->
+    <section class="obj" id="dto">
+      <div class="obj-head">
+        <span class="num">07</span>
+        <h2>Dto</h2>
+        <span class="layer">Contracts</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Плоская структура для передачи данных <b>через границу</b> (API, очередь, кэш, интеграция, другой процесс). Без поведения и инвариантов, сериализуемая. Внутри процесса между слоями предпочтительнее Args и View.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Class diagram контрактов; JSON Schema / OpenAPI — для внешних потребителей.</dd></div>
+        <div><dt>Слой</dt><dd><code>Contracts/&lt;Контекст&gt;/</code>, <code>Infrastructure/Integrations/&lt;Система&gt;/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> OrderDto.cs</figcaption>
+<pre><code><span class="kw">public sealed class</span> <span class="ty">OrderDto</span>
+{
+    <span class="kw">public</span> <span class="ty">Guid</span> Id { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="ty">Guid</span> CustomerId { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public string</span> Status { <span class="kw">get</span>; <span class="kw">init</span>; } = <span class="st">""</span>;
+    <span class="kw">public decimal</span> Total { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public string</span> Currency { <span class="kw">get</span>; <span class="kw">init</span>; } = <span class="st">""</span>;
+    <span class="kw">public</span> <span class="ty">List</span>&lt;<span class="ty">OrderLineDto</span>&gt; Lines { <span class="kw">get</span>; <span class="kw">init</span>; } = <span class="kw">new</span>();
+}</code></pre>
+      </figure>
+
+      <p class="note"><b>Dto → домен</b> всегда через явное преобразование с валидацией: данные пришли извне.</p>
+    </section>
+
+    <!-- ============ 08 Args ============ -->
+    <section class="obj" id="args">
+      <div class="obj-head">
+        <span class="num">08</span>
+        <h2>Args</h2>
+        <span class="layer">Application</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Входной контракт Use Case. Приходит из контроллера, консьюмера или CLI, содержит примитивы (без доменных типов), проверяется на формат и полноту на входе. Доменные типы собираются из Args внутри сценария или делегированного Factory.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Входит в Sequence diagram как первый вызов; отдельная схема нужна только при сложной структуре.</dd></div>
+        <div><dt>Слой</dt><dd><code>Application/UseCases/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> CreateOrderArgs.cs</figcaption>
+<pre><code><span class="kw">public sealed record</span> <span class="ty">CreateOrderArgs</span>(
+    <span class="ty">Guid</span> CustomerId,
+    <span class="ty">IReadOnlyList</span>&lt;<span class="ty">CreateOrderLineArgs</span>&gt; Lines,
+    <span class="kw">string</span>? Comment);
+
+<span class="kw">public sealed record</span> <span class="ty">CreateOrderLineArgs</span>(
+    <span class="ty">Guid</span> ProductId,
+    <span class="kw">decimal</span> Quantity,
+    <span class="kw">decimal</span> Price);</code></pre>
+      </figure>
+
+      <p class="note"><b>Правило:</b> Args — только вход Use Case. Передаётся в Storage или сервис домена — это уже ParametersObject.</p>
+    </section>
+
+    <!-- ============ 09 View ============ -->
+    <section class="obj" id="view">
+      <div class="obj-head">
+        <span class="num">09</span>
+        <h2>View</h2>
+        <span class="layer">Application</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Выходной контракт Use Case, подготовленный к отображению: без доменных типов, с подписями и предвычисленными значениями. Сборка View — ответственность сценария (или маппера), не контроллера.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Результат в Sequence diagram; для экранов — Wireframe/макет, синхронизированный с полями View.</dd></div>
+        <div><dt>Слой</dt><dd><code>Application/UseCases/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> OrderView.cs — данные берём из record, а не из Entity</figcaption>
+<pre><code><span class="kw">public sealed record</span> <span class="ty">OrderView</span>(
+    <span class="ty">Guid</span> Id,
+    <span class="kw">string</span> Status,
+    <span class="kw">string</span> StatusText,
+    <span class="kw">string</span> CustomerName,
+    <span class="kw">string</span> TotalText,
+    <span class="kw">bool</span> CanSubmit,
+    <span class="ty">IReadOnlyList</span>&lt;<span class="ty">OrderLineView</span>&gt; Lines)
+{
+    <span class="kw">public static</span> <span class="ty">OrderView</span> From(<span class="ty">Order</span> order, <span class="ty">Customer</span> customer)
+    {
+        <span class="kw">var</span> data = order.Snapshot();
+        <span class="kw">var</span> total = data.Lines.Aggregate(Money.Zero, (s, l) =&gt; s + l.Amount);
+
+        <span class="kw">return new</span> <span class="ty">OrderView</span>(
+            data.DbData.Id.Value,
+            data.DbData.Status.ToString(),
+            data.DbData.Status.ToRussian(),
+            customer.DisplayName,
+            <span class="st">$"{total.Amount:N2} ₽"</span>,
+            order.CanSubmit(),
+            data.Lines.Select(OrderLineView.From).ToList());
+    }
+}</code></pre>
+      </figure>
+    </section>
+
+    <!-- ============ 10 Fields ============ -->
+    <section class="obj" id="fields">
+      <div class="obj-head">
+        <span class="num">10</span>
+        <h2>Fields</h2>
+        <span class="layer">Infrastructure</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Обычные поля для хранения значений: простой носитель состояния без поведения и инвариантов. Нужен, когда данные надо прочитать, сохранить или выгрузить, но тащить сущность в этот контекст нельзя (ORM-модель строки, проекция для отчёта, строка импорта/экспорта, снапшот). Появилась логика внутри — это уже Entity или VO.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Не строятся; при необходимости — таблица «поле → тип → источник».</dd></div>
+        <div><dt>Слой</dt><dd><code>Infrastructure/Persistence/Models/</code>, <code>…/Reporting/Rows/</code></dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> OrderRowFields.cs</figcaption>
+<pre><code><span class="kw">public sealed class</span> <span class="ty">OrderRowFields</span>
+{
+    <span class="kw">public</span> <span class="ty">Guid</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">Guid</span> CustomerId { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Status { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+    <span class="kw">public decimal</span> Total { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Currency { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+    <span class="kw">public</span> <span class="ty">DateTime</span> CreatedAt { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</code></pre>
+      </figure>
+
+      <p class="note"><b>Основное назначение:</b> Fields можно читать из БД напрямую (проекция), минуя домен. Маппинг <code>Fields → OrderData.DbData</code> — одна функция без конструкторов-монстров.</p>
+    </section>
+
+    <!-- ============ map ============ -->
+    <section class="obj" id="map">
+      <div class="obj-head">
+        <span class="num">§</span>
+        <h2>Как не перепутать</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Объект</th><th>Идентичность</th><th>Поведение</th><th>Инварианты</th><th>Где живёт</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Use Case</td><td>нет (один сценарий)</td><td>оркестрация</td><td>нет</td><td>приложение</td></tr>
+            <tr><td>Entity</td><td>да</td><td>да</td><td>да, плюс флаг <code>IsValid</code></td><td>домен, наружу не выходит</td></tr>
+            <tr><td>Entity Data (record)</td><td>да (Id внутри)</td><td>нет</td><td>нет</td><td>домен, рядом с Entity; поля БД — во вложенном <code>DbData</code></td></tr>
+            <tr><td>ValueObject</td><td>нет</td><td>да (над значением)</td><td>да, при создании</td><td>домен</td></tr>
+            <tr><td>Domain Service</td><td>нет</td><td>да</td><td>правила нескольких объектов</td><td>домен</td></tr>
+            <tr><td>Storage</td><td>нет (порт)</td><td>доступ к данным</td><td>нет</td><td>порт — домен или приложение, реализация — инфраструктура</td></tr>
+            <tr><td>ParametersObject</td><td>нет</td><td>нет</td><td>нет</td><td>внутренний вызов</td></tr>
+            <tr><td>Dto</td><td>нет</td><td>нет</td><td>нет</td><td>внешняя граница</td></tr>
+            <tr><td>Args</td><td>нет</td><td>нет</td><td>формат и полнота на входе</td><td>вход Use Case</td></tr>
+            <tr><td>View</td><td>нет</td><td>нет</td><td>готовность к показу</td><td>выход Use Case</td></tr>
+            <tr><td>Fields</td><td>нет</td><td>нет</td><td>нет</td><td>хранение и чтение</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ review ============ -->
+    <section class="obj" id="review">
+      <div class="obj-head">
+        <span class="num">§</span>
+        <h2>Фокус на ревью</h2>
+      </div>
+      <ul class="checklist">
+        <li><b>Use Case</b> — один завершённый сценарий на класс, а не шаг; тело читается как список глаголов; нет циклов, маппинга и расчётов; один вход (Args) и один самостоятельный выход (View).</li>
+        <li><b>Entity</b> — поведение и инварианты только здесь; все свойства в неизменяемом <code>record</code>, поля из БД — вложенным <code>DbData</code>; нет свойств-прослоек; состояние меняется через <code>with</code>; есть флаг валидного состояния (<code>IsValid</code> + <code>Issues</code> с кодами), и вызывающий код его проверяет; вариант доступа к данным (внутри или снаружи) один на весь контекст.</li>
+        <li><b>ValueObject</b> — immutable; все инварианты в фабрике; нет «полувалидных» конструкторов.</li>
+        <li><b>Domain Service</b> — stateless, без Storage и транзакций.</li>
+        <li><b>Storage</b> — интерфейс в доменных терминах; реализация одна на хранилище; нет бизнес-логики и решения о коммите.</li>
+        <li><b>Dto / Args / View / ParametersObject / Fields</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Архитектура ПО · Моя формализация. Раздел «Ключевые объекты». Примеры на C#; роли объектов от языка не зависят.</p>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var sections = links
+    .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+    .filter(Boolean);
+
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+
+  var setActive = function (id) {
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  };
+
+  var observer = new IntersectionObserver(function (entries) {
+    var visible = entries
+      .filter(function (e) { return e.isIntersecting; })
+      .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+    if (visible.length) setActive(visible[0].target.id);
+  }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function (s) { observer.observe(s); });
+})();
+</script>
+</body>
+</html>
