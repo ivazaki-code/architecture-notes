@@ -119,13 +119,15 @@
   .terms-rule{margin:16px 0 0;font-size:13px;color:#4A3A2C;background:var(--kaizen-soft);border-left:2px solid var(--kaizen);padding:9px 12px;border-radius:0 var(--radius) var(--radius) 0}
 
   /* stage */
-  .viewbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 22px}
+  .viewbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:10px 0;background:var(--paper);border-bottom:1px solid var(--line)}
   .viewbar-label{font:600 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:8px}
   .view-btn{font:600 12.5px/1.2 var(--sans);padding:8px 13px;border:1px solid var(--line-strong);background:var(--surface);color:#3f4653;border-radius:999px;cursor:pointer}
   .view-btn:hover{border-color:var(--accent);color:var(--accent)}
   .view-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
   .view-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .view-hint{display:none;margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#3f4653;background:var(--accent-soft);border-left:2px solid var(--accent);padding:9px 12px;border-radius:0 6px 6px 0}
   @media screen{
+    html[data-view="roles"] .view-hint{display:block}
     html[data-view="handoff"] .cols{display:none}
     html[data-view="handoff"] .block-roles,
     html[data-view="handoff"] .block-seq{display:none}
@@ -176,13 +178,15 @@
   .cl-note{font-size:12px;color:var(--muted);margin:10px 0 0;padding-left:20px}
 
   .stage-body{padding:22px 26px 24px}
-  .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:34px}
+  .cols{display:grid;grid-template-columns:1fr;gap:28px}
   .stage-body h3{font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
   table{width:100%;border-collapse:collapse}
   th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45}
   thead th{font:600 10px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong);padding-bottom:7px}
   tbody tr:last-child td{border-bottom:0}
-  td.role{width:26%;font-weight:600;padding-right:14px}
+  td.role{width:18%;font-weight:600;padding-right:14px}
+  td.art{width:23%;color:#3f4653}
+  .tbl-note{font-size:12px;color:var(--muted);margin:10px 0 0}
   td.role small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;letter-spacing:0}
 
   ol.seq{margin:0;padding:0 0 0 0;list-style:none;counter-reset:s}
@@ -327,6 +331,17 @@
     .matrix thead th{height:96px;padding:6px 1px;font-size:9.5px;letter-spacing:0;writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;vertical-align:bottom}
     .matrix tbody th .legend{display:none}
     .matrix th,.matrix td{padding:6px 2px;font-size:11.5px}
+    .block-roles table,.block-roles thead,.block-roles tbody,.block-roles tr,.block-roles td{display:block;width:auto}
+    .block-roles thead{display:none}
+    .block-roles tr{padding:12px 0;border-bottom:1px solid var(--line)}
+    .block-roles tr:last-child{border-bottom:0}
+    .block-roles td,.block-roles td.role{width:auto;border:0;padding:0}
+    .block-roles td.role{font-size:14px;padding-bottom:6px}
+    .block-roles td + td{margin-top:8px}
+    .block-roles td:not(.role)::before{display:block;font:600 9.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+    .block-roles td:nth-child(2)::before{content:"Знания"}
+    .block-roles td:nth-child(3)::before{content:"Работа"}
+    .block-roles td:nth-child(4)::before{content:"Артефакты"}
   }
 
   @media print{
@@ -335,7 +350,7 @@
     .masthead{background:#fff;padding:0 0 12pt;border-bottom:2pt solid #000}
     .masthead h1{font-size:24pt}
     .lede{font-size:11pt}
-    .toc,.print-btn,.skip{display:none}
+    .toc,.print-btn,.skip,.viewbar{display:none}
     .layout{display:block;padding:0}
     .wrap{max-width:none;padding:0}
     .block{margin-bottom:18pt}
@@ -490,6 +505,8 @@
         <button type="button" class="view-btn" data-view="all" aria-pressed="false">Всё</button>
       </div>
 
+      <p class="view-hint">Каждая строка — проверяемая связка: что участник должен знать, какую работу это позволяет выполнить и какой артефакт получается. По этим строкам можно проводить собеседование и онбординг.</p>
+
       <!-- ЭТАП 1 -->
       <article class="stage" id="s1">
         <div class="stage-head">
@@ -547,10 +564,11 @@
             <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
-                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th><th>Артефакты</th></tr></thead>
                 <tbody>
-                  <tr><td class="role">Проект-<br>ный офис<small>владелец этапа</small></td><td>Бизнес-домен и стратегия; продуктовый портфель и дубли; экономика решения; техники интервью (пять «почему», jobs to be done); критерии приоритизации.</td><td>Проводит интервью, формулирует проблему, проверяет пересечения с другими инициативами, готовит решение о запуске.</td></tr>
-                  <tr><td class="role">Бизнес-<br>заказчик</td><td>Процесс «как есть», частота и стоимость проблемы, цель в бизнес-терминах.</td><td>Отвечает на вопросы, подтверждает формулировку проблемы и метрику успеха, назначает владельца со стороны бизнеса.</td></tr>
+                  <tr><td class="role">Проектный офис<small>владелец этапа</small></td><td>Домен компании, стратегия, портфель инициатив</td><td>Отделить проблему от решения, проверить дубли</td><td class="art">Карточка идеи (A1)</td></tr>
+                  <tr><td class="role">Проектный офис</td><td>Экономика решения, критерии приоритизации</td><td>Оценить порядок эффекта и затрат, принять go / no-go</td><td class="art">Карточка идеи (A1), реестр идей (A2)</td></tr>
+                  <tr><td class="role">Бизнес-заказчик</td><td>Процесс «как есть», частота и стоимость проблемы</td><td>Подтвердить проблему, метрику и владельца</td><td class="art">Карточка идеи (A1)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -641,11 +659,12 @@
             <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
-                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th><th>Артефакты</th></tr></thead>
                 <tbody>
-                  <tr><td class="role">Аналитик<small>владелец этапа</small></td><td>Нотации моделирования (BPMN, use case, пользовательские истории); выявление требований; группы качества по ГОСТ Р ИСО/МЭК 25010; критерии приёмки; юзабилити; предметная область.</td><td>Собирает и структурирует требования, отвечает за полноту, непротиворечивость и тестируемость, ведёт трассировку.</td></tr>
-                  <tr><td class="role">Проектный<br>офис</td><td>Рамки проекта, бюджет и сроки; правила приоритизации; управление конфликтом требований.</td><td>Согласует объём, разрешает конфликты между заказчиками, фиксирует версию требований.</td></tr>
-                  <tr><td class="role">Архитектор<br>решения</td><td>Ограничения платформы, интеграций и безопасности; оценка реализуемости.</td><td>Даёт ранние технические ограничения и оценку реализуемости; проектированием здесь не занимается.</td></tr>
+                  <tr><td class="role">Аналитик<small>владелец этапа</small></td><td>BPMN, use case, пользовательские истории</td><td>Разложить процесс на сценарии</td><td class="art">БТ (A3), ФТТ (A4)</td></tr>
+                  <tr><td class="role">Аналитик</td><td>Группы качества по ГОСТ Р ИСО/МЭК 25010, тестируемость требований</td><td>Сформулировать нефункциональные требования и критерии приёмки</td><td class="art">ФТТ (A4), матрица трассировки (A5)</td></tr>
+                  <tr><td class="role">Проектный офис</td><td>Рамки проекта, бюджет, правила приоритизации</td><td>Согласовать объём, разрешить конфликт требований</td><td class="art">Бэклог (A6), протокол согласования</td></tr>
+                  <tr><td class="role">Архитектор решения</td><td>Ограничения платформы, интеграций, безопасности</td><td>Оценить реализуемость до проектирования</td><td class="art">Раздел ограничений в ФТТ (A4)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -739,11 +758,12 @@
             <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
-                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th><th>Артефакты</th></tr></thead>
                 <tbody>
-                  <tr><td class="role">Системный<br>архитектор<small>владелец этапа</small></td><td>Архитектурные стили и паттерны; интеграции (REST, gRPC, очереди); данные и хранилища; инфраструктура; нефункциональные требования; моделирование (C4, UML); безопасность.</td><td>Отвечает за целостность решения и нефункциональные компромиссы, ведёт ADR, проводит ревью.</td></tr>
-                  <tr><td class="role">Аналитик</td><td>Требования и домен; трассировка; критерии приёмки.</td><td>Следит, чтобы решение покрывало требования, поддерживает трассировку, формулирует задачи.</td></tr>
-                  <tr><td class="role">Разработчик</td><td>Стек и ограничения платформы; реализуемость; оценка трудозатрат.</td><td>Оценивает задачи, участвует в декомпозиции, выявляет технические риски.</td></tr>
+                  <tr><td class="role">Системный архитектор<small>владелец этапа</small></td><td>Архитектурные стили и паттерны, интеграции (REST, gRPC, очереди)</td><td>Выбрать решение, зафиксировать альтернативы</td><td class="art">Архитектурное решение (A7), ADR (A8)</td></tr>
+                  <tr><td class="role">Системный архитектор</td><td>Данные и хранилища, моделирование C4</td><td>Спроектировать данные и контекст решения</td><td class="art">Модель данных (A9), контракты API</td></tr>
+                  <tr><td class="role">Аналитик</td><td>Требования и трассировка</td><td>Проверить покрытие требований решением</td><td class="art">Матрица трассировки (A5), задачи (A10)</td></tr>
+                  <tr><td class="role">Разработчик</td><td>Стек, ограничения платформы, оценка трудозатрат</td><td>Оценить задачи, вскрыть технические риски</td><td class="art">Задачи с оценками (A10), реестр рисков</td></tr>
                 </tbody>
               </table>
             </div>
@@ -833,10 +853,12 @@
             <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
-                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th><th>Артефакты</th></tr></thead>
                 <tbody>
-                  <tr><td class="role">Разработчик<small>владелец этапа</small></td><td>Язык и фреймворк; стандарт кодирования; модульное и интеграционное тестирование; ветвление и code review; безопасность приложений; предметная область.</td><td>Реализует задачи, пишет тесты вместе с кодом, проводит самопроверку, готовит pull request, доводит сборку до зелёного конвейера.</td></tr>
-                  <tr><td class="role">Архитектор<br>решения</td><td>Архитектура и паттерны; качество кода; технический долг.</td><td>Ревью pull request на соответствие решению, разбор отклонений, контроль долга.</td></tr>
+                  <tr><td class="role">Разработчик<small>владелец этапа</small></td><td>Язык, фреймворк, стандарт кодирования</td><td>Реализовать задачу минимальными шагами</td><td class="art">Код и тесты (A12)</td></tr>
+                  <tr><td class="role">Разработчик</td><td>Модульное и интеграционное тестирование</td><td>Покрыть критерии приёмки тестами</td><td class="art">Код и тесты (A12)</td></tr>
+                  <tr><td class="role">Разработчик</td><td>Ветвление, code review, конвейер сборки</td><td>Довести сборку до зелёного состояния</td><td class="art">Сборка (A13), changelog (A14)</td></tr>
+                  <tr><td class="role">Архитектор решения</td><td>Архитектура, паттерны, качество кода</td><td>Провести ревью на соответствие решению</td><td class="art">Замечания ревью, ADR (A8)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -928,11 +950,12 @@
             <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
-                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th><th>Артефакты</th></tr></thead>
                 <tbody>
-                  <tr><td class="role">Тестировщик<small>владелец этапа</small></td><td>Тест-дизайн (классы эквивалентности, граничные значения, попарное покрытие); виды и уровни тестирования; автоматизация; чтение требований и кода; инструменты дефект-трекинга.</td><td>Планирует проверки, проектирует тесты из критериев приёмки, прогоняет, регистрирует дефекты, готовит отчёт и рекомендацию.</td></tr>
-                  <tr><td class="role">Аналитик</td><td>Требования, бизнес-сценарии, трассировка.</td><td>Снимает неоднозначности, подтверждает, что сценарии покрывают требования.</td></tr>
-                  <tr><td class="role">Архитектор<br>решения</td><td>Архитектура, производительность, безопасность.</td><td>Разбирает сложные дефекты, оценивает нефункциональные риски.</td></tr>
+                  <tr><td class="role">Тестировщик<small>владелец этапа</small></td><td>Тест-дизайн: классы эквивалентности, границы, попарное покрытие</td><td>Спроектировать проверки из критериев приёмки</td><td class="art">Набор проверок, отчёт (A15)</td></tr>
+                  <tr><td class="role">Тестировщик</td><td>Дефект-трекинг, severity, регрессионное тестирование</td><td>Прогнать, зарегистрировать дефекты, провести ретест</td><td class="art">Журнал дефектов (A17), регрессионный набор (A16)</td></tr>
+                  <tr><td class="role">Аналитик</td><td>Требования и бизнес-сценарии</td><td>Снять неоднозначности, подтвердить покрытие</td><td class="art">Матрица трассировки (A5)</td></tr>
+                  <tr><td class="role">Архитектор решения</td><td>Производительность, безопасность, архитектура</td><td>Разобрать сложные дефекты и нефункциональные риски</td><td class="art">Отчёт о тестировании (A15)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1020,11 +1043,11 @@
             <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
-                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th><th>Артефакты</th></tr></thead>
                 <tbody>
-                  <tr><td class="role">Проектный<br>офис<small>владелец этапа</small></td><td>Договорные рамки и критерии приёмки; управление ожиданиями; порядок фиксации решения.</td><td>Организует приёмку, ведёт протокол, фиксирует решение, разводит расхождения по категориям.</td></tr>
-                  <tr><td class="role">Тестировщик</td><td>Приёмочные сценарии; среда и данные; порядок прогона.</td><td>Готовит среду и данные, поддерживает прогон, фиксирует результаты.</td></tr>
-                  <tr><td class="role">Бизнес-<br>заказчик</td><td>Свой процесс, свои сценарии работы, критерии полезности.</td><td>Проверяет на реальных сценариях, подписывает акт или формулирует замечания.</td></tr>
+                  <tr><td class="role">Проектный офис<small>владелец этапа</small></td><td>Договорные рамки и критерии приёмки</td><td>Организовать приёмку и зафиксировать решение</td><td class="art">Протокол (A18), акт (A19)</td></tr>
+                  <tr><td class="role">Тестировщик</td><td>Среда, тестовые данные, порядок прогона</td><td>Подготовить среду и поддержать прогон</td><td class="art">Протокол (A18)</td></tr>
+                  <tr><td class="role">Бизнес-заказчик</td><td>Свои процессы и критерии полезности</td><td>Проверить на реальных сценариях, подписать акт</td><td class="art">Акт (A19), разрешение на релиз (A20)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1114,13 +1137,15 @@
             <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
-                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
+                <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th><th>Артефакты</th></tr></thead>
                 <tbody>
-                  <tr><td class="role">DevOps<small>владелец этапа</small></td><td>Конвейеры сборки и доставки; инфраструктура как код; стратегии выпуска (сине-зелёный, канареечный); миграции данных; мониторинг, логирование, оповещения; процедура отката.</td><td>Планирует и выполняет релиз, обеспечивает наблюдаемость, отвечает за откат и восстановление.</td></tr>
-                  <tr><td class="role">Проектный<br>офис</td><td>Коммуникации с пользователями, поддержка, порядок обращений.</td><td>Информирует пользователей, организует обучение и приём обращений после релиза.</td></tr>
-                  <tr><td class="role">Разработчик<br>и тестировщик</td><td>Устройство системы, smoke-набор, диагностика.</td><td>Дежурят на релизе: проверяют ключевые сценарии, разбирают инциденты. В базовой матрице участия эта связь не зафиксирована — см. рекомендации к модели.</td></tr>
+                  <tr><td class="role">DevOps<small>владелец этапа</small></td><td>CI/CD, инфраструктура как код, стратегии выпуска</td><td>Выпустить версию с возможностью отката</td><td class="art">Продуктивная версия, реестр конфигураций</td></tr>
+                  <tr><td class="role">DevOps</td><td>Мониторинг, логирование, оповещения</td><td>Наблюдать метрики, разбирать инциденты</td><td class="art">Отчёт о релизе (A23)</td></tr>
+                  <tr><td class="role">Проектный офис</td><td>Коммуникации и поддержка пользователей</td><td>Опубликовать релиз-ноты, провести обучение</td><td class="art">Релиз-ноты (A21), инструкции (A22)</td></tr>
+                  <tr><td class="role">Разработчик и тестировщик</td><td>Устройство системы, smoke-набор</td><td>Проверить ключевые сценарии на продуктивной среде</td><td class="art">Результаты smoke-проверок</td></tr>
                 </tbody>
               </table>
+              <p class="tbl-note">Разработчик и тестировщик привлекаются к релизу фактически; в матрице участия эта связь не зафиксирована — см. рекомендации к модели.</p>
             </div>
             <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
