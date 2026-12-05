@@ -119,6 +119,29 @@
   .terms-rule{margin:16px 0 0;font-size:13px;color:#4A3A2C;background:var(--kaizen-soft);border-left:2px solid var(--kaizen);padding:9px 12px;border-radius:0 var(--radius) var(--radius) 0}
 
   /* stage */
+  .viewbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 22px}
+  .viewbar-label{font:600 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:8px}
+  .view-btn{font:600 12.5px/1.2 var(--sans);padding:8px 13px;border:1px solid var(--line-strong);background:var(--surface);color:#3f4653;border-radius:999px;cursor:pointer}
+  .view-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .view-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .view-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media screen{
+    html[data-view="handoff"] .cols{display:none}
+    html[data-view="handoff"] .block-roles,
+    html[data-view="handoff"] .block-seq{display:none}
+    html[data-view="roles"] .io,
+    html[data-view="roles"] .checklists,
+    html[data-view="roles"] .done,
+    html[data-view="roles"] .ret-line,
+    html[data-view="roles"] .block-seq{display:none}
+    html[data-view="seq"] .io,
+    html[data-view="seq"] .checklists,
+    html[data-view="seq"] .done,
+    html[data-view="seq"] .ret-line,
+    html[data-view="seq"] .block-roles{display:none}
+    html[data-view="roles"] .cols,
+    html[data-view="seq"] .cols{grid-template-columns:1fr}
+  }
   .stage{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);margin:0 0 20px;padding:0}
   .stage-head{display:grid;grid-template-columns:70px minmax(0,1fr);gap:18px;padding:22px 26px 18px;border-bottom:1px solid var(--line);align-items:start}
   .stage-head .num{font-family:var(--mono);font-weight:600;font-size:30px;line-height:1;color:var(--accent);opacity:.7;letter-spacing:-.03em}
@@ -459,6 +482,14 @@
         <p>Для каждого этапа указан владелец результата. Остальные роли — исполнители и консультанты в объёме, заданном матрицей участия.</p>
       </div>
 
+      <div class="viewbar" role="group" aria-label="Состав карточек этапа">
+        <span class="viewbar-label">Показать</span>
+        <button type="button" class="view-btn" data-view="handoff" aria-pressed="true">Передача</button>
+        <button type="button" class="view-btn" data-view="roles" aria-pressed="false">Роли и знания</button>
+        <button type="button" class="view-btn" data-view="seq" aria-pressed="false">Порядок работ</button>
+        <button type="button" class="view-btn" data-view="all" aria-pressed="false">Всё</button>
+      </div>
+
       <!-- ЭТАП 1 -->
       <article class="stage" id="s1">
         <div class="stage-head">
@@ -513,7 +544,7 @@
         </div>
         <div class="stage-body">
           <div class="cols">
-            <div>
+            <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
                 <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
@@ -523,7 +554,7 @@
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
               <ol class="seq">
                 <li>Записать запрос дословно: кто, когда, в какой ситуации.</li>
@@ -607,7 +638,7 @@
         </div>
         <div class="stage-body">
           <div class="cols">
-            <div>
+            <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
                 <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
@@ -618,7 +649,7 @@
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
               <ol class="seq">
                 <li>Разобрать карточку идеи и составить список открытых вопросов.</li>
@@ -705,7 +736,7 @@
         </div>
         <div class="stage-body">
           <div class="cols">
-            <div>
+            <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
                 <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
@@ -716,7 +747,7 @@
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
               <ol class="seq">
                 <li>Проанализировать нефункциональные требования: что определяет архитектуру.</li>
@@ -799,7 +830,7 @@
         </div>
         <div class="stage-body">
           <div class="cols">
-            <div>
+            <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
                 <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
@@ -809,7 +840,7 @@
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
               <ol class="seq">
                 <li>Взять задачу, проверить критерии готовности, уточнить критерии приёмки.</li>
@@ -894,7 +925,7 @@
         </div>
         <div class="stage-body">
           <div class="cols">
-            <div>
+            <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
                 <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
@@ -905,7 +936,7 @@
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
               <ol class="seq">
                 <li>Проверить готовность сборки: версия, состав изменений, среда.</li>
@@ -986,7 +1017,7 @@
         </div>
         <div class="stage-body">
           <div class="cols">
-            <div>
+            <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
                 <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
@@ -997,7 +1028,7 @@
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
               <ol class="seq">
                 <li>Согласовать приёмочный план и сценарии до начала прогона.</li>
@@ -1080,7 +1111,7 @@
         </div>
         <div class="stage-body">
           <div class="cols">
-            <div>
+            <div class="block-roles">
               <h3>Что нужно знать участнику</h3>
               <table>
                 <thead><tr><th>Роль</th><th>Знания</th><th>Работа</th></tr></thead>
@@ -1091,7 +1122,7 @@
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="block-seq">
               <h3>Рекомендуемая последовательность</h3>
               <ol class="seq">
                 <li>Согласовать окно релиза и план отката.</li>
@@ -1553,6 +1584,25 @@
       }
     });
   });
+
+  var viewBtns = Array.prototype.slice.call(document.querySelectorAll(".view-btn"));
+  var views = ["handoff", "roles", "seq", "all"];
+  function applyView(v) {
+    if (views.indexOf(v) === -1) { v = "handoff"; }
+    document.documentElement.setAttribute("data-view", v);
+    viewBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v));
+    });
+    try { localStorage.setItem("methodologyView", v); } catch (e) {}
+  }
+  if (viewBtns.length) {
+    var savedView = null;
+    try { savedView = localStorage.getItem("methodologyView"); } catch (e) {}
+    applyView(savedView && views.indexOf(savedView) !== -1 ? savedView : "handoff");
+    viewBtns.forEach(function (b) {
+      b.addEventListener("click", function () { applyView(b.getAttribute("data-view")); });
+    });
+  }
 })();
 </script>
 </body>
