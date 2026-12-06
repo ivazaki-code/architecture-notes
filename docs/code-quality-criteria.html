@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Критерии оценки качества кода ИИ-агентом</title>
+<meta name="description" content="Критерии проверки качества кода ИИ-агентом: 12 критериев по 10-балльной шкале, цели, примеры хорошего и плохого кода, шкала интерпретации.">
+<style>
+  :root{
+    --paper:#faf9f6;
+    --surface:#ffffff;
+    --ink:#15181d;
+    --muted:#6b7280;
+    --line:#e5e3dd;
+    --line-strong:#cfccc3;
+    --accent:#0b5d4e;
+    --accent-soft:#e7f1ee;
+    --kaizen:#8a4b1f;
+    --kaizen-soft:#f9efe7;
+    --warn:#9a6b1f;
+    --warn-soft:#f9efe7;
+    --bad:#a03a3a;
+    --bad-soft:#f6e2e2;
+    --radius:10px;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"JetBrains Mono",Consolas,"Cascadia Mono","SF Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font:16px/1.62 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:var(--sans);font-weight:650;line-height:1.18;letter-spacing:-.02em;margin:0}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+
+  /* masthead */
+  .masthead{border-bottom:1px solid var(--line);padding:56px 0 40px;background:linear-gradient(180deg,#ffffff 0%,var(--paper) 100%)}
+  .kicker{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+  .masthead h1{font-size:clamp(30px,4.4vw,46px);letter-spacing:-.01em;max-width:22ch}
+  .lede{margin:20px 0 0;max-width:70ch;font-size:17px;color:#2C3138}
+  .meta{display:flex;flex-wrap:wrap;gap:14px 44px;margin:30px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+  .meta div{margin:0;min-width:0}
+  .meta dt{font:600 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .meta dd{margin:2px 0 0;font:600 15px/1.3 var(--sans)}
+
+  /* статус-плашка в стиле statusbar */
+  .statusbar{display:inline-flex;flex-wrap:wrap;margin:24px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .statusbar-item{display:flex;align-items:center;gap:8px;padding:9px 15px;font-size:14px;line-height:1.2}
+  .statusbar-item + .statusbar-item{border-left:1px solid var(--line)}
+  .statusbar .k{font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .statusbar .v{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+  .statusbar .v::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:#b8860b}
+  .statusbar .v.wip::before{background:#b8860b}
+  .statusbar .v.used::before{background:var(--accent)}
+
+  /* секции */
+  section{scroll-margin-top:24px;margin:0 0 40px}
+  .sec-head{border-top:2px solid var(--ink);padding-top:14px;margin:0 0 26px}
+  .sec-num{font:600 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--kaizen);display:block;margin-bottom:8px}
+  .sec-head h2{font-size:clamp(24px,2.6vw,32px)}
+  .sec-head p{margin:8px 0 0;color:var(--muted);max-width:70ch}
+  .block{margin-bottom:64px}
+
+  .stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 40px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;text-align:center}
+  .stat .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.1}
+  .stat .lbl{font:600 10px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px}
+  .card .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  .card h3{font-size:17px}
+  .card p{margin:0 0 .6em;color:#3B4148}
+  .badge{font-family:var(--mono);font-size:11px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;white-space:nowrap;font-weight:600}
+  .badge.warn{color:var(--kaizen)}
+  .badge.bad{color:var(--bad)}
+  .card .focus{margin:8px 0 0;font-size:14px;color:#3f4653;background:var(--accent-soft);border-left:2px solid var(--accent);padding:9px 13px;border-radius:0 var(--radius) var(--radius) 0}
+
+  pre.code{background:#15181d;color:#dfe6e0;font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:12px 16px;border-radius:var(--radius);overflow-x:auto;margin:8px 0 0}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+  thead th{font:600 10px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong);padding-bottom:7px}
+  tbody tr:last-child td{border-bottom:0}
+  table.scale th{font-weight:600;color:var(--ink)}
+
+  .sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:640px){.sample-grid{grid-template-columns:1fr}}
+  .sample{border-radius:var(--radius);padding:14px 16px;font-size:13.5px}
+  .sample.good{background:var(--accent-soft);border:1px solid var(--accent)}
+  .sample.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+  .sample b{display:block;margin-bottom:4px}
+  .sample code{font-family:var(--mono);font-size:12px}
+
+  ul.clean{list-style:none;padding:0;margin:8px 0 0}
+  ul.clean li{padding-left:1.4rem;position:relative;margin-bottom:4px}
+  ul.clean li:before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--accent);transform:rotate(45deg)}
+  footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="kicker">Quality Gates · Чек-лист</p>
+    <h1>Критерии оценки качества кода ИИ-агентом</h1>
+    <p class="lede">12 критериев для объективной проверки кода ИИ-агентом по 10-балльной шкале, оформленных по мотивам Роберта Мартина
+    («Чистый код»), принципов SOLID и GRASP. Каждая карточка — название, минимальный целевой балл
+    и пример нарушений в коде.</p>
+    <div class="statusbar" role="group" aria-label="Статус и применение">
+      <span class="statusbar-item"><span class="k">Статус</span><span class="v wip">в проработке</span></span>
+      <span class="statusbar-item"><span class="k">Применение</span><span class="v used">применяется</span></span>
+    </div>
+  </header>
+
+  <div class="stat-strip">
+    <div class="stat"><div class="num">12</div><div class="lbl">критериев</div></div>
+    <div class="stat"><div class="num">10</div><div class="lbl">балльная шкала</div></div>
+    <div class="stat"><div class="num">7.5+</div><div class="lbl">проходной балл</div></div>
+    <div class="stat"><div class="num">4</div><div class="lbl">столпа качества</div></div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <p class="sec-num">01</p>
+      <h2>Столпы качества</h2>
+      <p>Все критерии сгруппированы по четырём принципам, от которых зависит жизнеспособность кода.</p>
+    </div>
+    <table class="scale">
+      <tr><th>Принцип</th><th>О чём</th><th>Критерии</th></tr>
+      <tr><td><b>Понятность</b></td><td>Код читается как текст и сразу ясен</td><td>Чистый код, стиль оформления</td></tr>
+      <tr><td><b>Гибкость</b></td><td>Легко менять и расширять без поломок</td><td>SOLID, GRASP, стоимость изменений</td></tr>
+      <tr><td><b>Надёжность</b></td><td>Работает корректно, не «взрывается» на краях</td><td>Ошибки и null, безопасность данных</td></tr>
+      <tr><td><b>Проверяемость</b></td><td>Быстро покрывается автотестами</td><td>Тестируемость, модульные автотесты</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="sec-num">02</p>
+      <h2>Критерии</h2>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>1. SOLID</h3><span class="badge">цель ≥ 8</span></div>
+      <p>Пять принципов объектного дизайна: SRP, OCP, LSP, ISP, DIP. Класс должен иметь одну причину для изменения и зависеть от абстракций, а не деталей.</p>
+      <div class="focus">Частые нарушения: класс несёт 10+ зависимостей в конструкторе (SRP), завязка на конкретный класс вместо интерфейса (DIP), «божественный объект».</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Один класс <code>OrderProcessor</code> и грузит данные, и печатает чек, и шлёт письма — тянет 10 зависимостей и 5 обязанностей.</div>
+        <div class="sample good"><b>Хорошо</b>Класс <code>CheckoutService</code> только координирует: оплата, печать и отправка вынесены в отдельные сервисы.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>2. Чистый код (Мартин)</h3><span class="badge warn">цель ≥ 8</span></div>
+      <p>Имена, функции и структура. Функции короткие (20–30 строк), параметров до 3, нет мёртвого кода и комментариев-мусора.</p>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>В классе <code>Customer</code> метод <code>int GetCustomers()</code>; переменные <code>c</code>, <code>data</code>, <code>tmp</code>; 80-строчный метод.</div>
+        <div class="sample good"><b>Хорошо</b>Метод <code>GetActiveCustomers()</code> — короткий, читается как предложение, без комментариев.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>3. Поддерживаемость</h3><span class="badge">цель ≥ 8</span></div>
+      <p>Как быстро новичок разберётся и внесёт правку. Явные имена, ссылки на требования (Confluence/задачи), предсказуемая структура папок.</p>
+      <div class="focus">Плохо: магические строки <code>"EXPORT_REPORT_V3"</code> вместо констант; имена-криптонимы.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Новичок не поймёт, что такое <code>cst</code> и <code>ordSubjId</code>, и не найдёт, откуда взялась строка <code>"EXPORT_REPORT_V3"</code>.</div>
+        <div class="sample good"><b>Хорошо</b>Рядом с правкой ссылка на задачу, имена говорят сами: <code>CustomerStatus</code>, <code>OrderSubjectId</code>.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>4. Переиспользуемость</h3><span class="badge">цель ≥ 8</span></div>
+      <p>Общие части вынесены в базовые классы и переиспользуемые компоненты, чтобы не дублировать код в десятке мест.</p>
+      <div class="focus">Идеал: общие проверки вынесены в базовый класс, новая валидация добавляется в одном месте, ничего не копируется.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Один и тот же расчёт <code>Count(x =&gt; x.Role == ...)</code> скопирован в пять разных классов.</div>
+        <div class="sample good"><b>Хорошо</b>Общий класс <code>ValidatorBase&lt;T&gt;</code> один раз делает цикл и сохранение результата — все проверки им пользуются.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>5. Стоимость изменений</h3><span class="badge">цель ≥ 8</span></div>
+      <p>Сколько усилий стоит типовое изменение. Низкая связанность → правка локализована и не ломает соседние модули.</p>
+      <div class="focus">Симптомы дорогих изменений: побочные эффекты в «prepare»-методах, глобальные состояния, каскад правок при добавлении фичи.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Метод <code>PrepareOrderAsync()</code> по пути меняет <code>this.GlobalState</code> — чтобы что-то исправить, надо помнить скрытое состояние.</div>
+        <div class="sample good"><b>Хорошо</b>Метод возвращает готовый объект, ничего не мутирует: вызвали <code>BuildOrder(data)</code> — получили результат.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>6. Обработка ошибок и null-безопасность</h3><span class="badge bad">цель ≥ 9</span></div>
+      <p>Ошибки не «проглатываются». Null-значения либо исключаются типом, либо проверяются явно с понятным сообщением.</p>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b><code>Convert.ToInt64(x)</code> при null молча даёт 0 · <code>throw new Exception(...)</code></div>
+        <div class="sample good"><b>Хорошо</b>Nullable-аннотации, record с init, досрочный выход с проверкой и осмысленным сообщением об ошибке.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>7. Тестируемость</h3><span class="badge">цель ≥ 8</span></div>
+      <p>Архитектура, позволяющая изолированно тестировать компонент без поднятия БД, сети и мок-джунглей.</p>
+      <div class="focus">Зависимости через интерфейсы, чистая логика отделена от I/O. Плохо — 10 моков на один тест.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Метод сам ходит в БД через <code>DbService</code> — тест требует поднятый контекст и гору моков.</div>
+        <div class="sample good"><b>Хорошо</b>В метод передаётся <code>IPriceProvider</code> — в тест подставили простой фейк, логика проверилась изолированно.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>8. Производительность</h3><span class="badge warn">цель ≥ 7</span></div>
+      <p>Без преждевременной оптимизации, но и без очевидной расточительности: лишние проходы по коллекциям, N+1 запросы.</p>
+      <div class="focus">Пример: три <code>Any()</code> по одному массиву можно свести к одному проходу; копии <code>ToArray()</code> без нужды.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Три прохода <code>Any()</code> по одному списку там, где хватило бы одного, и лишние копии <code>ToArray()</code>.</div>
+        <div class="sample good"><b>Хорошо</b>Один цикл, внутри — сразу считаем и «ошибки», и «предупреждения», не делаем копий.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>9. Единый стиль оформления</h3><span class="badge warn">цель ≥ 8</span></div>
+      <p>Похожий почерк у всех в команде: как называть булевы переменные, ставить ли <code>this.</code>, как записывать свойства, один файл — один класс.</p>
+      <div class="focus">Разнобой (то <code>=&gt;</code>, то <code>{ get; } =</code>; то <code>is... </code>, то прилагательное) тушит читаемость.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>В одном файле свойство пишут то <code>=&gt;</code>, то <code>{ get; } =</code>; булевы то <code>IsError</code>, то <code>errorExist</code>.</div>
+        <div class="sample good"><b>Хорошо</b>Вся команда одинаково называет булевы переменные, ставит <code>this.</code> и записывает свойства — глаз не спотыкается.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>10. Безопасность данных</h3><span class="badge">цель ≥ 9</span></div>
+      <p>Иммутабельность, отсутствие сырых SQL и утечки секретов, корректные транзакции.</p>
+      <div class="focus">Хорошо: record с <code>init</code>. Плохо: мутация состояния объекта после создания, строка-конкатенация в SQL.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>После создания объекта метод незаметно меняет его состояние; в SQL-запрос подставляется строка через конкатенацию.</div>
+        <div class="sample good"><b>Хорошо</b>Данные — record с <code>init</code>, читаются только на чтение; параметры в запрос передаются отдельно, не строкой.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>11. GRASP</h3><span class="badge">цель ≥ 8</span></div>
+      <p>Паттерны распределения обязанностей: Information Expert, Creator, Controller, Low Coupling, High Cohesion, Indirection, Polymorphism, Protected Variations, Pure Fabrication.</p>
+      <div class="focus">Информация хранится там же, где используется; связность низкая, связянность (cohesion) высокая. Жёсткая статическая регистрация — слабое место Low Coupling.</div>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Статический словарь <code>RuleRegistry</code> жёстко связывает коды и правила — трудно подменить при тесте.</div>
+        <div class="sample good"><b>Хорошо</b>Информация живёт рядом с тем, кто её использует; связи — через интерфейсы, легко заменить.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>12. Простота покрытия автотестами</h3><span class="badge">цель ≥ 9</span></div>
+      <p>Модульный тест — это три строки: создать объект, вызвать метод, проверить результат. Без огромных шагов инициализации и сложного исполнения.</p>
+      <div class="sample-grid">
+        <div class="sample bad"><b>Плохо</b>Тест требует 20 строк setUp, поднятия контекста БД, моков сети и файлов.</div>
+        <div class="sample good"><b>Хорошо</b><pre class="code">var sum = new Checkout();
+var ok = sum.IsAmountValid(amount: 120.5);
+Assert.True(ok);</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="sec-num">03</p>
+      <h2>Шкала интерпретации</h2>
+    </div>
+    <table class="scale">
+      <tr><th>Балл</th><th>Состояние</th><th>Действие</th></tr>
+      <tr><td>9–10</td><td>Эталон</td><td>Принимается как образец для команды</td></tr>
+      <tr><td>7–8</td><td>Приемлемо</td><td>Мелкие замечания, можно мержить</td></tr>
+      <tr><td>5–6</td><td>Средне</td><td>Требуются доработки и второе ревью</td></tr>
+      <tr><td>0–4</td><td>Критично</td><td>Нужен рефакторинг до вливания</td></tr>
+    </table>
+  </section>
+
+  <footer>Критерии оценки качества кода · Многопрофильный помощник для ревью · v1.0</footer>
+</div>
+</body>
+</html>
