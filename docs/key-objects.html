@@ -212,6 +212,7 @@
         <li><b>Периферия</b><span>Dto, ParametersObject, Fields, реализации Storage — передача, хранение, доступ к данным без правил.</span></li>
         <li><b>Граница</b><span>Наружу уходят только Args, View и Dto. Entity публичным контрактом не является.</span></li>
       </ul>
+      <p class="note"><b>Папки — по смыслу, а не по типу объекта.</b> Путь строится как слой → контекст → сценарий: <code>Domain/Orders/</code>, <code>Application/Orders/CreateOrder/</code>. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>) не заводим.</p>
     </section>
 
     <!-- ============ 01 Use Case ============ -->
@@ -240,7 +241,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Use Case diagram (актор → сценарий, границы системы); Sequence diagram (контроллер → Use Case → Storage/домен).</dd></div>
-        <div><dt>Слой</dt><dd><code>Application/UseCases/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
+        <div><dt>Слой</dt><dd><code>Application/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
@@ -481,8 +482,8 @@
       <p class="purpose"><b>Назначение.</b> Объект без идентичности, определяется значением, неизменяем. Смысл — в валидации при создании: невалидный VO в системе не существует. Заменяет примитивы (<code>decimal</code> → <code>Money</code>, <code>string</code> → <code>Email</code>).</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Class diagram с блоком инвариантов; для «богатых» VO — таблица «поле → правило».</dd></div>
-        <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/ValueObjects/</code></dd></div>
+        <div><dt>Диаграммы</dt><dd>Диаграмма классов: у объекта подписаны проверки, которые он делает при создании, — что именно запрещено и почему. Если проверок много, вместо диаграммы удобнее таблица: поле, какое правило к нему относится, что происходит при нарушении.</dd></div>
+        <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
@@ -525,7 +526,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Class diagram (зависимости от сущностей и VO); Sequence diagram — когда правило распределено между объектами.</dd></div>
-        <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/Services/</code></dd></div>
+        <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
@@ -559,7 +560,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Component diagram (порт → адаптер → хранилище); ER-диаграмма — для реляционной БД; Class diagram — для интерфейса порта.</dd></div>
-        <div><dt>Слой</dt><dd>порт: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/Abstractions/</code>; реализация: <code>Infrastructure/Persistence/</code>, <code>Infrastructure/Storage/&lt;Система&gt;/</code></dd></div>
+        <div><dt>Слой</dt><dd>порт: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/&lt;Контекст&gt;/</code>; реализация: <code>Infrastructure/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
@@ -607,7 +608,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Обычно не нужны; при большом наборе фильтров — таблица «параметр → тип → влияние на выборку».</dd></div>
-        <div><dt>Слой</dt><dd>рядом с тем, кто принимает: <code>Domain/&lt;Контекст&gt;/Queries/</code>, <code>Application/…</code>. За границу приложения не выходит.</dd></div>
+        <div><dt>Слой</dt><dd>рядом с тем, кто принимает: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/&lt;Контекст&gt;/</code>. За границу приложения не выходит.</dd></div>
       </dl>
 
       <figure class="code">
@@ -633,7 +634,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Class diagram контрактов; JSON Schema / OpenAPI — для внешних потребителей.</dd></div>
-        <div><dt>Слой</dt><dd><code>Contracts/&lt;Контекст&gt;/</code>, <code>Infrastructure/Integrations/&lt;Система&gt;/</code></dd></div>
+        <div><dt>Слой</dt><dd><code>Contracts/&lt;Контекст&gt;/</code>; для интеграций — <code>Infrastructure/&lt;Контекст&gt;/&lt;Система&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
@@ -663,7 +664,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Входит в Sequence diagram как первый вызов; отдельная схема нужна только при сложной структуре.</dd></div>
-        <div><dt>Слой</dt><dd><code>Application/UseCases/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
+        <div><dt>Слой</dt><dd><code>Application/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
@@ -693,7 +694,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Результат в Sequence diagram; для экранов — Wireframe/макет, синхронизированный с полями View.</dd></div>
-        <div><dt>Слой</dt><dd><code>Application/UseCases/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
+        <div><dt>Слой</dt><dd><code>Application/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
@@ -736,7 +737,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Не строятся; при необходимости — таблица «поле → тип → источник».</dd></div>
-        <div><dt>Слой</dt><dd><code>Infrastructure/Persistence/Models/</code>, <code>…/Reporting/Rows/</code></dd></div>
+        <div><dt>Слой</dt><dd><code>Infrastructure/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
