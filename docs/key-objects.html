@@ -165,13 +165,13 @@
   <div class="masthead-inner">
     <p class="kicker">Архитектура ПО · Моя формализация</p>
     <h1>Ключевые объекты кода</h1>
-    <p class="lede">Десять объектов, на которых держится архитектура. По ним планируется задача, строится UML и распределяется основное внимание на ревью. Всё остальное в коде — детали их реализации.</p>
+    <p class="lede">Одиннадцать объектов, на которых держится архитектура. По ним планируется задача, строится UML и распределяется основное внимание на ревью. Всё остальное в коде — детали их реализации.</p>
     <div class="statusbar" role="note" aria-label="Статус документа">
       <span class="statusbar-item"><span class="k">Статус</span><span class="v v-wip">в проработке</span></span>
       <span class="statusbar-item"><span class="k">Применение</span><span class="v v-ok">применяется</span></span>
     </div>
     <ul class="chips">
-      <li>10 объектов</li>
+      <li>11 объектов</li>
       <li>C# · примеры</li>
       <li>Domain · Application · Infrastructure</li>
       <li>UML — по надобности</li>
@@ -187,12 +187,13 @@
       <li><a href="#entity"><span>02</span>Entity</a></li>
       <li><a href="#value-object"><span>03</span>ValueObject</a></li>
       <li><a href="#domain-service"><span>04</span>Domain Service</a></li>
-      <li><a href="#storage"><span>05</span>Storage</a></li>
-      <li><a href="#params"><span>06</span>ParametersObject</a></li>
-      <li><a href="#dto"><span>07</span>Dto</a></li>
-      <li><a href="#args"><span>08</span>Args</a></li>
-      <li><a href="#view"><span>09</span>View</a></li>
-      <li><a href="#fields"><span>10</span>Fields</a></li>
+      <li><a href="#policy"><span>05</span>Policy</a></li>
+      <li><a href="#storage"><span>06</span>Storage</a></li>
+      <li><a href="#params"><span>07</span>ParametersObject</a></li>
+      <li><a href="#dto"><span>08</span>Dto</a></li>
+      <li><a href="#args"><span>09</span>Args</a></li>
+      <li><a href="#view"><span>10</span>View</a></li>
+      <li><a href="#fields"><span>11</span>Fields</a></li>
     </ol>
     <div class="toc-extra">
       <a href="#map">Как не перепутать</a>
@@ -205,13 +206,14 @@
     <section class="intro" aria-labelledby="intro-h">
       <h2 id="intro-h">Как читать этот раздел</h2>
       <p>Ключевой объект — это тип кода с фиксированной ролью. Задача планируется как список таких объектов: что создаём, что меняем, что затрагиваем по касательной. UML рисуется только там, где он отвечает на вопрос, который иначе придётся задавать словами. На ревью смотрят в первую очередь на них, а не на форматирование.</p>
-      <p>Для каждого объекта зафиксированы пять вещей: назначение, предполагаемые диаграммы, расположение по слоям и пример кода.</p>
+      <p>Для каждого объекта зафиксированы пять вещей: название, назначение, предполагаемые диаграммы, расположение по слоям и пример кода.</p>
       <ul class="bound">
-        <li><b>Домен</b><span>Entity, ValueObject, Domain Service — правила и инварианты.</span></li>
+        <li><b>Домен</b><span>Entity, ValueObject, Domain Service, Policy — правила и инварианты.</span></li>
         <li><b>Приложение</b><span>Use Case, Args, View и порты Storage — сценарий и его контракты.</span></li>
         <li><b>Периферия</b><span>Dto, ParametersObject, Fields, реализации Storage — передача, хранение, доступ к данным без правил.</span></li>
         <li><b>Граница</b><span>Наружу уходят только Args, View и Dto. Entity публичным контрактом не является.</span></li>
       </ul>
+            <p class="note"><b>Сквозной кейс.</b> Все примеры — части одной реализации: оформление заказа в интернет-магазине. Клиент выбирает товары (<code>OrderLine</code>), суммы считаются в <code>Money</code>, скидку определяет <code>Policy</code>, расчёт делает <code>DiscountCalculator</code>, заказ сохраняется через <code>IOrderStorage</code>, экран получает <code>OrderView</code>. Общие типы примеров: <code>OrderId</code>, <code>CustomerId</code>, <code>OrderLine</code>, <code>Quantity</code>, <code>OrderStatus</code>, <code>Currency</code>, <code>CustomerSegment</code> и <code>Customer</code> с полями <code>Id</code>, <code>DisplayName</code>, <code>Segment</code>.</p>
       <p class="note"><b>Папки — по смыслу, а не по типу объекта.</b> Путь строится как слой → контекст → сценарий: <code>Domain/Orders/</code>, <code>Application/Orders/CreateOrder/</code>. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>) не заводим.</p>
     </section>
 
@@ -240,7 +242,7 @@
       <p class="note"><b>Граница сценария.</b> Use Case в чистой архитектуре — завершённый бизнес-сценарий с понятным входом и выходом. Если метод «что-то поправил в Entity и вернул её же», а смысл появляется только в связке с соседями, — сценарий перестал быть сценарием, стал шагом, и смысловая единица размазалась.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Use Case diagram (актор → сценарий, границы системы); Sequence diagram (контроллер → Use Case → Storage/домен).</dd></div>
+        <div><dt>Диаграммы</dt><dd>Схема вариантов использования: кто (роль) и что делает, где проходят границы системы. Если у сценария несколько участников — диаграмма последовательности: контроллер вызывает сценарий, тот обращается к Storage и домену, виден порядок вызовов.</dd></div>
         <div><dt>Слой</dt><dd><code>Application/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
       </dl>
 
@@ -252,6 +254,7 @@
     <span class="cm">// сборка агрегата из Args — здесь, не в сценарии</span>
     <span class="kw">private readonly</span> <span class="ty">IOrderFactory</span> _factory;
     <span class="kw">private readonly</span> <span class="ty">IOrderStorage</span> _orders;
+    <span class="kw">private readonly</span> <span class="ty">IDiscountCalculator</span> _discount;
     <span class="kw">private readonly</span> <span class="ty">IUnitOfWork</span> _uow;
 
     <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">OrderView</span>&gt; Execute(<span class="ty">CreateOrderArgs</span> args, <span class="ty">CancellationToken</span> ct)
@@ -263,10 +266,12 @@
         <span class="cm">// guard: невалидный агрегат дальше не идёт</span>
         <span class="kw">if</span> (!order.IsValid) <span class="kw">throw new</span> <span class="ty">ValidationException</span>(order.Issues);
 
+        <span class="kw">var</span> discount = _discount.Calculate(order.Snapshot(), customer.Segment);
+
         <span class="kw">await</span> _orders.Add(order, ct);
         <span class="kw">await</span> _uow.Commit(ct);
 
-        <span class="kw">return</span> OrderView.From(order, customer);
+        <span class="kw">return</span> OrderView.From(order, customer, discount);
     }
 }</code></pre>
       </figure>
@@ -321,7 +326,7 @@
       <p class="note"><b>Уровень выбора — контекст, а не приложение и не отдельная сущность.</b> Контекст здесь — ограниченный контекст, то есть доменный модуль целиком: <code>Domain/Orders</code>, <code>Domain/Billing</code>, <code>Domain/Catalog</code>. Внутри модуля все Entity держат данные одинаково, иначе маппинг, тесты и чтение кода перестают быть единообразными. Разные модули могут выбрать по-разному — у них разная сложность инвариантов: в биллинге уместнее закрытый вариант, в простом справочнике — открытый. Если контекст один, выбор фактически становится общим для приложения; решение стоит зафиксировать одной строкой в описании модуля.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Class diagram парой: <code>Entity</code> (поведение) ↔ <code>Data</code> (данные); State machine — для статусов.</dd></div>
+        <div><dt>Диаграммы</dt><dd>Диаграмма классов, где сущность показана двумя частями: поведение и данные (вложенный record). Если у сущности есть статусы — схема состояний: какие переходы разрешены и что их вызывает.</dd></div>
         <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
@@ -498,7 +503,8 @@
 
     <span class="kw">public static</span> <span class="ty">Money</span> Of(<span class="kw">decimal</span> amount, <span class="ty">Currency</span> currency = Currency.Rub)
     {
-        <span class="kw">if</span> (amount &lt; 0) <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Сумма не может быть отрицательной"</span>);
+        <span class="kw">if</span> (amount &lt; 0)
+            <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Сумма не может быть отрицательной"</span>);
         <span class="kw">if</span> (<span class="kw">decimal</span>.Round(amount, 2) != amount)
             <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Не более 2 знаков после запятой"</span>);
         <span class="kw">return new</span> Money(amount, currency);
@@ -511,6 +517,12 @@
         <span class="kw">if</span> (a.Currency != b.Currency) <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Сложение разных валют"</span>);
         <span class="kw">return</span> Of(a.Amount + b.Amount, a.Currency);
     }
+
+    <span class="kw">public static</span> <span class="ty">Money</span> <span class="kw">operator</span> -(<span class="ty">Money</span> a, <span class="ty">Money</span> b)
+    {
+        <span class="kw">if</span> (a.Currency != b.Currency) <span class="kw">throw new</span> <span class="ty">DomainException</span>(<span class="st">"Вычитание разных валют"</span>);
+        <span class="kw">return</span> Of(a.Amount - b.Amount, a.Currency);
+    }
 }</code></pre>
       </figure>
     </section>
@@ -522,10 +534,10 @@
         <h2>Domain Service</h2>
         <span class="layer">Domain</span>
       </div>
-      <p class="purpose"><b>Назначение.</b> Доменное правило, не принадлежащее одной сущности: работает с несколькими агрегатами или зависит от политики. Stateless, без Storage и транзакций.</p>
+      <p class="purpose"><b>Назначение.</b> Доменное правило, не принадлежащее одной сущности: работает с несколькими агрегатами или зависит от политики (см. <a href="#policy">Policy</a>). Stateless, без Storage и транзакций.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Class diagram (зависимости от сущностей и VO); Sequence diagram — когда правило распределено между объектами.</dd></div>
+        <div><dt>Диаграммы</dt><dd>Диаграмма классов: от каких сущностей и ValueObject зависит правило. Если логика разложена по нескольким объектам — диаграмма последовательности: кто кого вызывает и в каком порядке.</dd></div>
         <div><dt>Слой</dt><dd><code>Domain/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
@@ -549,17 +561,60 @@
       <p class="note"><b>Признак, что это не Domain Service:</b> внутри появились <code>IOrderStorage</code>, <code>Commit</code> или <code>HttpClient</code>.</p>
     </section>
 
+    <!-- ============ 05 Policy ============ -->
+    <section class="obj" id="policy">
+      <div class="obj-head">
+        <span class="num">05</span>
+        <h2>Policy</h2>
+        <span class="layer">Domain</span>
+      </div>
+      <p class="purpose"><b>Назначение.</b> Правило, которое задаётся снаружи домена и меняется без правки кода: порог скидки, ставка, лимит, набор условий. В коде это интерфейс; реализация либо чисто доменная, либо читает настройки, тарифы, БД. Domain Service сам не решает «сколько» — он спрашивает политику, поэтому правило можно поменять, не трогая логику расчёта.</p>
+
+      <dl class="meta">
+        <div><dt>Диаграммы</dt><dd>Диаграмма классов: интерфейс политики, её реализация и кто её использует. Если значения приходят из БД — добавьте путь от таблицы настроек до реализации.</dd></div>
+        <div><dt>Слой</dt><dd>интерфейс — <code>Domain/&lt;Контекст&gt;/</code>; реализация — там же, если правило чисто доменное, или <code>Infrastructure/&lt;Контекст&gt;/</code>, если читает настройки</dd></div>
+      </dl>
+
+      <figure class="code">
+        <figcaption><span class="lang">C#</span> DiscountPolicy.cs — интерфейс и одна из реализаций</figcaption>
+<pre><code><span class="kw">public interface</span> <span class="ty">IDiscountPolicy</span>
+{
+    <span class="kw">bool</span> IsEligible(<span class="ty">Money</span> total, <span class="ty">CustomerSegment</span> segment);
+    <span class="kw">decimal</span> RateFor(<span class="ty">CustomerSegment</span> segment, <span class="kw">int</span> lineCount);
+}
+
+<span class="kw">public sealed class</span> <span class="ty">VolumeDiscountPolicy</span> : <span class="ty">IDiscountPolicy</span>
+{
+    <span class="kw">private const decimal</span> Threshold = 10_000m;
+
+    <span class="kw">public bool</span> IsEligible(<span class="ty">Money</span> total, <span class="ty">CustomerSegment</span> segment) =&gt;
+        total.Amount &gt;= Threshold &amp;&amp; segment != CustomerSegment.New;
+
+    <span class="kw">public decimal</span> RateFor(<span class="ty">CustomerSegment</span> segment, <span class="kw">int</span> lineCount) =&gt;
+        (segment, lineCount) <span class="kw">switch</span>
+        {
+            (CustomerSegment.Vip, &gt;= 10) =&gt; 0.12m,
+            (CustomerSegment.Vip, _)     =&gt; 0.08m,
+            (_, &gt;= 10)                   =&gt; 0.05m,
+            _                            =&gt; 0.03m
+        };
+}</code></pre>
+      </figure>
+
+      <p class="note"><b>Что остаётся в Domain Service:</b> расчёт и порядок действий (сумма, применение ставки, округление). Что уходит в политику: конкретные числа и условия их применения. Если числа зашиты прямо в сервис — это и есть тот случай, когда «правило меняется через релиз».</p>
+    </section>
+
     <!-- ============ 05 Storage ============ -->
     <section class="obj" id="storage">
       <div class="obj-head">
-        <span class="num">05</span>
+        <span class="num">06</span>
         <h2>Storage</h2>
         <span class="layer">Domain / Infrastructure</span>
       </div>
       <p class="purpose"><b>Назначение.</b> Абстракция доступа к данным: БД, файлы, объектное хранилище, кэш, очередь, внешний сервис. Порт (интерфейс) объявляется в терминах доменных типов, реализация (адаптер) — в инфраструктуре. Storage умеет только найти, прочитать, записать, удалить: он не решает, <i>что</i> и <i>когда</i> сохранять (это Use Case), не содержит бизнес-правил и не подменяет транзакции (Unit of Work).</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Component diagram (порт → адаптер → хранилище); ER-диаграмма — для реляционной БД; Class diagram — для интерфейса порта.</dd></div>
+        <div><dt>Диаграммы</dt><dd>Диаграмма компонентов: порт, его реализация и хранилище за ней (БД, объектное хранилище, очередь). Для реляционной БД — ER-диаграмма таблиц. Сам порт достаточно показать небольшой диаграммой классов.</dd></div>
         <div><dt>Слой</dt><dd>порт: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/&lt;Контекст&gt;/</code>; реализация: <code>Infrastructure/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
@@ -600,14 +655,14 @@
     <!-- ============ 06 ParametersObject ============ -->
     <section class="obj" id="params">
       <div class="obj-head">
-        <span class="num">06</span>
+        <span class="num">07</span>
         <h2>ParametersObject</h2>
         <span class="layer">Внутренний вызов</span>
       </div>
       <p class="purpose"><b>Назначение.</b> Именованный набор параметров <b>внутреннего</b> вызова (метод Storage, доменного сервиса, инфраструктуры): фильтры, пагинация, режимы. Убирает длинные списки аргументов и <code>bool</code>-флаги. Неизменяемый, без поведения.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Обычно не нужны; при большом наборе фильтров — таблица «параметр → тип → влияние на выборку».</dd></div>
+        <div><dt>Диаграммы</dt><dd>Отдельные диаграммы обычно не нужны. Если фильтров много, полезнее таблица: параметр, его тип и на что он влияет в выборке.</dd></div>
         <div><dt>Слой</dt><dd>рядом с тем, кто принимает: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/&lt;Контекст&gt;/</code>. За границу приложения не выходит.</dd></div>
       </dl>
 
@@ -626,14 +681,14 @@
     <!-- ============ 07 Dto ============ -->
     <section class="obj" id="dto">
       <div class="obj-head">
-        <span class="num">07</span>
+        <span class="num">08</span>
         <h2>Dto</h2>
         <span class="layer">Contracts</span>
       </div>
       <p class="purpose"><b>Назначение.</b> Плоская структура для передачи данных <b>через границу</b> (API, очередь, кэш, интеграция, другой процесс). Без поведения и инвариантов, сериализуемая. Внутри процесса между слоями предпочтительнее Args и View.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Class diagram контрактов; JSON Schema / OpenAPI — для внешних потребителей.</dd></div>
+        <div><dt>Диаграммы</dt><dd>Диаграмма классов контрактов: какие поля уходят наружу и как они вложены друг в друга. Для внешних потребителей — схема JSON или спецификация OpenAPI.</dd></div>
         <div><dt>Слой</dt><dd><code>Contracts/&lt;Контекст&gt;/</code>; для интеграций — <code>Infrastructure/&lt;Контекст&gt;/&lt;Система&gt;/</code></dd></div>
       </dl>
 
@@ -656,14 +711,14 @@
     <!-- ============ 08 Args ============ -->
     <section class="obj" id="args">
       <div class="obj-head">
-        <span class="num">08</span>
+        <span class="num">09</span>
         <h2>Args</h2>
         <span class="layer">Application</span>
       </div>
       <p class="purpose"><b>Назначение.</b> Входной контракт Use Case. Приходит из контроллера, консьюмера или CLI, содержит примитивы (без доменных типов), проверяется на формат и полноту на входе. Доменные типы собираются из Args внутри сценария или делегированного Factory.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Входит в Sequence diagram как первый вызов; отдельная схема нужна только при сложной структуре.</dd></div>
+        <div><dt>Диаграммы</dt><dd>Отдельная схема нужна редко: на диаграмме последовательности Args виден как первый вызов сценария. Рисовать стоит, только если структура вложенная и неочевидная.</dd></div>
         <div><dt>Слой</dt><dd><code>Application/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
       </dl>
 
@@ -686,14 +741,14 @@
     <!-- ============ 09 View ============ -->
     <section class="obj" id="view">
       <div class="obj-head">
-        <span class="num">09</span>
+        <span class="num">10</span>
         <h2>View</h2>
         <span class="layer">Application</span>
       </div>
       <p class="purpose"><b>Назначение.</b> Выходной контракт Use Case, подготовленный к отображению: без доменных типов, с подписями и предвычисленными значениями. Сборка View — ответственность сценария (или маппера), не контроллера.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Результат в Sequence diagram; для экранов — Wireframe/макет, синхронизированный с полями View.</dd></div>
+        <div><dt>Диаграммы</dt><dd>На диаграмме последовательности View — результат сценария. Для экранов полезнее макет: что показывает форма и какое поле View за это отвечает.</dd></div>
         <div><dt>Слой</dt><dd><code>Application/&lt;Контекст&gt;/&lt;ИмяСценария&gt;/</code></dd></div>
       </dl>
 
@@ -708,17 +763,19 @@
     <span class="kw">bool</span> CanSubmit,
     <span class="ty">IReadOnlyList</span>&lt;<span class="ty">OrderLineView</span>&gt; Lines)
 {
-    <span class="kw">public static</span> <span class="ty">OrderView</span> From(<span class="ty">Order</span> order, <span class="ty">Customer</span> customer)
+    <span class="kw">public static</span> <span class="ty">OrderView</span> From(
+        <span class="ty">Order</span> order, <span class="ty">Customer</span> customer, <span class="ty">Money</span> discount)
     {
         <span class="kw">var</span> data = order.Snapshot();
         <span class="kw">var</span> total = data.Lines.Aggregate(Money.Zero, (s, l) =&gt; s + l.Amount);
+        <span class="kw">var</span> payable = total - discount;
 
         <span class="kw">return new</span> <span class="ty">OrderView</span>(
             data.DbData.Id.Value,
             data.DbData.Status.ToString(),
             data.DbData.Status.ToRussian(),
             customer.DisplayName,
-            <span class="st">$"{total.Amount:N2} ₽"</span>,
+            <span class="st">$"{payable.Amount:N2} ₽"</span>,
             order.CanSubmit(),
             data.Lines.Select(OrderLineView.From).ToList());
     }
@@ -729,14 +786,14 @@
     <!-- ============ 10 Fields ============ -->
     <section class="obj" id="fields">
       <div class="obj-head">
-        <span class="num">10</span>
+        <span class="num">11</span>
         <h2>Fields</h2>
         <span class="layer">Infrastructure</span>
       </div>
       <p class="purpose"><b>Назначение.</b> Обычные поля для хранения значений: простой носитель состояния без поведения и инвариантов. Нужен, когда данные надо прочитать, сохранить или выгрузить, но тащить сущность в этот контекст нельзя (ORM-модель строки, проекция для отчёта, строка импорта/экспорта, снапшот). Появилась логика внутри — это уже Entity или VO.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Не строятся; при необходимости — таблица «поле → тип → источник».</dd></div>
+        <div><dt>Диаграммы</dt><dd>Диаграммы не строятся. Если полей много, достаточно таблицы: поле, тип и откуда приходит значение.</dd></div>
         <div><dt>Слой</dt><dd><code>Infrastructure/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
@@ -756,6 +813,7 @@
       <p class="note"><b>Основное назначение:</b> Fields можно читать из БД напрямую (проекция), минуя домен. Маппинг <code>Fields → OrderData.DbData</code> — одна функция без конструкторов-монстров.</p>
     </section>
 
+
     <!-- ============ map ============ -->
     <section class="obj" id="map">
       <div class="obj-head">
@@ -767,15 +825,17 @@
           <thead>
             <tr><th>Объект</th><th>Идентичность</th><th>Поведение</th><th>Инварианты</th><th>Где живёт</th></tr>
           </thead>
-          <tbody>
+                    <tbody>
             <tr><td>Use Case</td><td>нет (один сценарий)</td><td>оркестрация</td><td>нет</td><td>приложение</td></tr>
             <tr><td>Entity</td><td>да</td><td>да</td><td>да, плюс флаг <code>IsValid</code></td><td>домен, наружу не выходит</td></tr>
             <tr><td>Entity Data (record)</td><td>да (Id внутри)</td><td>нет</td><td>нет</td><td>домен, рядом с Entity; поля БД — во вложенном <code>DbData</code></td></tr>
             <tr><td>ValueObject</td><td>нет</td><td>да (над значением)</td><td>да, при создании</td><td>домен</td></tr>
             <tr><td>Domain Service</td><td>нет</td><td>да</td><td>правила нескольких объектов</td><td>домен</td></tr>
-            <tr><td>Storage</td><td>нет (порт)</td><td>доступ к данным</td><td>нет</td><td>порт — домен или приложение, реализация — инфраструктура</td></tr>
+            <tr><td>Policy</td><td>нет</td><td>да (условия и ставки)</td><td>нет</td><td>домен; реализация — домен или инфраструктура</td></tr>
+            <tr><td>Storage (порт)</td><td>нет</td><td>контракт доступа к данным</td><td>нет</td><td>домен или приложение</td></tr>
+            <tr><td>Storage (реализация)</td><td>нет</td><td>доступ к данным</td><td>нет</td><td>инфраструктура</td></tr>
             <tr><td>ParametersObject</td><td>нет</td><td>нет</td><td>нет</td><td>внутренний вызов</td></tr>
-            <tr><td>Dto</td><td>нет</td><td>нет</td><td>нет</td><td>внешняя граница</td></tr>
+            <tr><td>Dto</td><td>нет</td><td>нет</td><td>нет; данные не доверенные — преобразование с валидацией</td><td>внешняя граница</td></tr>
             <tr><td>Args</td><td>нет</td><td>нет</td><td>формат и полнота на входе</td><td>вход Use Case</td></tr>
             <tr><td>View</td><td>нет</td><td>нет</td><td>готовность к показу</td><td>выход Use Case</td></tr>
             <tr><td>Fields</td><td>нет</td><td>нет</td><td>нет</td><td>хранение и чтение</td></tr>
@@ -790,13 +850,15 @@
         <span class="num">§</span>
         <h2>Фокус на ревью</h2>
       </div>
-      <ul class="checklist">
+            <ul class="checklist">
         <li><b>Use Case</b> — один завершённый сценарий на класс, а не шаг; тело читается как список глаголов; нет циклов, маппинга и расчётов; один вход (Args) и один самостоятельный выход (View).</li>
         <li><b>Entity</b> — поведение и инварианты только здесь; все свойства в неизменяемом <code>record</code>, поля из БД — вложенным <code>DbData</code>; нет свойств-прослоек; состояние меняется через <code>with</code>; есть флаг валидного состояния (<code>IsValid</code> + <code>Issues</code> с кодами), и вызывающий код его проверяет; вариант доступа к данным (внутри или снаружи) один на весь контекст.</li>
-        <li><b>ValueObject</b> — immutable; все инварианты в фабрике; нет «полувалидных» конструкторов.</li>
-        <li><b>Domain Service</b> — stateless, без Storage и транзакций.</li>
+        <li><b>ValueObject</b> — immutable; все инварианты в фабрике; нет «полувалидных» конструкторов; заменяет примитив, а не оборачивает его ради красоты.</li>
+        <li><b>Domain Service</b> — stateless, без Storage и транзакций; обслуживает правило, которое не принадлежит одной сущности (несколько агрегатов или внешняя политика).</li>
+        <li><b>Policy</b> — числа и условия (порог, ставка, лимит) не зашиты в Domain Service, а приходят через интерфейс политики; новая ставка — новый класс или настройка, а не правка расчёта.</li>
         <li><b>Storage</b> — интерфейс в доменных терминах; реализация одна на хранилище; нет бизнес-логики и решения о коммите.</li>
-        <li><b>Dto / Args / View / ParametersObject / Fields</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте.</li>
+        <li><b>Dto / Args / View / ParametersObject / Fields</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте; Dto не доверяем: на входе явное преобразование с валидацией.</li>
+        <li><b>Пути</b> — по смыслу: слой → контекст → сценарий. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>) нет.</li>
       </ul>
     </section>
 
