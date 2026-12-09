@@ -214,7 +214,7 @@
     <section class="intro" aria-labelledby="intro-h">
       <h2 id="intro-h">Как читать этот раздел</h2>
       <p>Ключевой объект — это тип кода с фиксированной ролью. Задача планируется как список таких объектов: что создаём, что меняем, что затрагиваем по касательной. UML рисуется только там, где он отвечает на вопрос, который иначе придётся задавать словами. На ревью смотрят в первую очередь на них, а не на форматирование.</p>
-      <p>Для каждого объекта зафиксированы пять вещей: название, назначение, предполагаемые диаграммы, расположение по слоям и пример кода.</p>
+      <p>Для каждого объекта зафиксированы пять вещей: название, назначение, предполагаемые диаграммы, расположение по слоям и пример кода. Примеры подчинены определениям: если объект назван правилом нескольких агрегатов, в коде он читает несколько агрегатов, а не один.</p>
       <ul class="bound">
         <li><b>Домен</b><span>Entity, ValueObject, Domain Service, Policy — правила и инварианты.</span></li>
         <li><b>Приложение</b><span>Use Case, Args, View и порты Storage — сценарий и его контракты.</span></li>
@@ -314,7 +314,7 @@
         <span class="cm">// guard: невалидный агрегат дальше не идёт</span>
         <span class="kw">if</span> (!order.IsValid) <span class="kw">throw new</span> <span class="ty">ValidationException</span>(order.Issues);
 
-        <span class="kw">var</span> discount = _discount.Calculate(order.Snapshot(), customer.Segment);
+        <span class="kw">var</span> discount = _discount.Calculate(order.Snapshot(), customer);
 
         <span class="kw">await</span> _orders.Add(order.Snapshot(), ct);
         <span class="kw">await</span> _uow.Commit(ct);
@@ -600,14 +600,18 @@
 {
     <span class="kw">private readonly</span> <span class="ty">IPolicy</span> _policy;
 
-    <span class="kw">public</span> <span class="ty">ValObjMoney</span> Calculate(<span class="ty">EntityDataOrder</span> order, <span class="ty">CustomerSegment</span> segment)
+    <span class="cm">// правило читает два агрегата: заказ и клиента</span>
+    <span class="kw">public</span> <span class="ty">ValObjMoney</span> Calculate(
+        <span class="ty">EntityDataOrder</span> order, <span class="ty">EntityDataCustomer</span> customer)
     {
         <span class="kw">var</span> total = order.Lines
-            .Aggregate(ValObjMoney.Zero, (sum, l) =&gt; sum + l.Amount);
-        <span class="kw">if</span> (!_policy.IsEligible(total, segment)) <span class="kw">return</span> ValObjMoney.Zero;
+            .Aggregate(<span class="ty">ValObjMoney</span>.Zero, (sum, l) =&gt; sum + l.Amount);
 
-        <span class="kw">var</span> rate = _policy.RateFor(segment, order.Lines.Count);
-        <span class="kw">return</span> ValObjMoney.Of(<span class="kw">decimal</span>.Round(total.Amount * rate, 2));
+        <span class="kw">if</span> (!_policy.IsEligible(total, customer.Segment))
+            <span class="kw">return</span> <span class="ty">ValObjMoney</span>.Zero;
+
+        <span class="kw">var</span> rate = _policy.RateFor(customer.Segment, order.Lines.Count);
+        <span class="kw">return</span> <span class="ty">ValObjMoney</span>.Of(<span class="kw">decimal</span>.Round(total.Amount * rate, 2));
     }
 }</code></pre>
       </figure>
@@ -958,7 +962,7 @@
             <text x="432" y="288">IsValid / Snapshot</text>
 
             <line x1="367" y1="337" x2="639" y2="337" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
-            <text x="503" y="326">Calculate(data, segment)</text>
+            <text x="503" y="326">Calculate(order, customer)</text>
 
             <line x1="651" y1="375" x2="781" y2="375" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
             <text x="716" y="364">IsEligible / RateFor</text>
