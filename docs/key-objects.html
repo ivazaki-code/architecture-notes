@@ -96,7 +96,13 @@
   dl.meta code{background:transparent;padding:0;color:var(--accent);font-size:.86em}
 
   /* ---------- code ---------- */
-  figure.code{margin:1.1rem 0 0}
+  figure.seq{margin:1.2rem 0 0}
+  figure.seq svg{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:.6rem}
+  figure.seq figcaption{font:500 .74rem/1.4 var(--mono);color:var(--muted);padding:.55rem 0 0 .2rem}
+  @media (max-width:1150px){
+    figure.seq{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    figure.seq svg{min-width:860px}
+  }  figure.code{margin:1.1rem 0 0}
   figure.code figcaption{display:flex;gap:.6rem;align-items:center;font:500 .74rem/1 var(--mono);color:var(--muted);padding:0 0 .45rem .2rem}
   figure.code figcaption .lang{color:var(--accent);font-weight:600;letter-spacing:.04em}
   pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:1.05rem 1.15rem;white-space:pre-wrap;overflow-wrap:break-word;font-family:var(--mono);font-size:.79rem;line-height:1.66;tab-size:4;border:1px solid #1d2530}
@@ -197,6 +203,7 @@
     </ol>
     <div class="toc-extra">
       <a href="#prefixes">Префиксы имён</a>
+      <a href="#diagrams">Диаграммы</a>
       <a href="#map">Как не перепутать</a>
       <a href="#review">Фокус на ревью</a>
     </div>
@@ -309,7 +316,7 @@
 
         <span class="kw">var</span> discount = _discount.Calculate(order.Snapshot(), customer.Segment);
 
-        <span class="kw">await</span> _orders.Add(order, ct);
+        <span class="kw">await</span> _orders.Add(order.Snapshot(), ct);
         <span class="kw">await</span> _uow.Commit(ct);
 
         <span class="kw">return</span> ViewOrder.From(order, customer, discount);
@@ -324,7 +331,7 @@
     <span class="kw">private readonly</span> <span class="ty">IClock</span> _clock;
 
     <span class="kw">public</span> <span class="ty">EntityOrder</span> Create(
-        <span class="ty">EntityCustomer</span> customer, <span class="ty">IReadOnlyList</span>&lt;<span class="ty">ArgCreateOrderLine</span>&gt; lines)
+        <span class="ty">EntityDataCustomer</span> customer, <span class="ty">IReadOnlyList</span>&lt;<span class="ty">ArgCreateOrderLine</span>&gt; lines)
     {
         <span class="kw">var</span> order = EntityOrder.Create(customer.Id, _clock.Today);
         <span class="kw">foreach</span> (<span class="kw">var</span> line <span class="kw">in</span> lines)
@@ -660,20 +667,31 @@
       </div>
       <p class="purpose"><b>Назначение.</b> Абстракция доступа к данным: БД, файлы, объектное хранилище, кэш, очередь, внешний сервис. Порт (интерфейс) объявляется в терминах доменных типов, реализация (адаптер) — в инфраструктуре. Storage умеет только найти, прочитать, записать, удалить: он не решает, <i>что</i> и <i>когда</i> сохранять (это Use Case), не содержит бизнес-правил и не подменяет транзакции (Unit of Work).</p>
 
+      <div class="rules">
+        <h3>Правило: Storage не собирает Entity</h3>
+        <ul>
+          <li>порт возвращает данные — <code>EntityDataOrder</code> или <code>EntityDbDataOrder</code>, — а не готовую <code>EntityOrder</code>;</li>
+          <li>сборка сущности (проверки, восстановление инвариантов) — в <code>OrderFactory</code> или сценарии, то есть в домене и приложении;</li>
+          <li>иначе логика создания бизнес-сущности переезжает в хранилище: в одном месте её собирают так, в другом иначе — общего подхода нет;</li>
+          <li>сохраняется тоже состояние: <code>Add(order.Snapshot())</code>, а не сущность целиком.</li>
+        </ul>
+      </div>
+
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Диаграмма компонентов: порт, его реализация и хранилище за ней (БД, объектное хранилище, очередь). Для реляционной БД — ER-диаграмма таблиц. Сам порт достаточно показать небольшой диаграммой классов.</dd></div>
         <div><dt>Слой</dt><dd>порт: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/&lt;Контекст&gt;/</code>; реализация: <code>Infrastructure/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
       <figure class="code">
-        <figcaption><span class="lang">C#</span> IStorageOrder.cs — порт: доменные типы, никаких ORM-сущностей и SQL</figcaption>
+        <figcaption><span class="lang">C#</span> IStorageOrder.cs — порт: данные, а не сущность; никаких ORM-сущностей и SQL</figcaption>
 <pre><code><span class="kw">public interface</span> <span class="ty">IStorageOrder</span>
 {
-    <span class="ty">Task</span>&lt;<span class="ty">EntityOrder</span>?&gt; Find(<span class="ty">OrderId</span> id, <span class="ty">CancellationToken</span> ct);
-    <span class="ty">Task</span>&lt;<span class="ty">IReadOnlyList</span>&lt;<span class="ty">EntityOrder</span>&gt;&gt; Find(
+    <span class="ty">Task</span>&lt;<span class="ty">EntityDataOrder</span>?&gt; Find(
+        <span class="ty">OrderId</span> id, <span class="ty">CancellationToken</span> ct);
+    <span class="ty">Task</span>&lt;<span class="ty">IReadOnlyList</span>&lt;<span class="ty">EntityDataOrder</span>&gt;&gt; Find(
         <span class="ty">ParObjOrderSearch</span> p, <span class="ty">CancellationToken</span> ct);
-    <span class="ty">Task</span> Add(<span class="ty">EntityOrder</span> order, <span class="ty">CancellationToken</span> ct);
-    <span class="ty">Task</span> Update(<span class="ty">EntityOrder</span> order, <span class="ty">CancellationToken</span> ct);
+    <span class="ty">Task</span> Add(<span class="ty">EntityDataOrder</span> order, <span class="ty">CancellationToken</span> ct);
+    <span class="ty">Task</span> Update(<span class="ty">EntityDataOrder</span> order, <span class="ty">CancellationToken</span> ct);
 }</code></pre>
       </figure>
 
@@ -683,17 +701,18 @@
 {
     <span class="kw">private readonly</span> <span class="ty">AppDbContext</span> _db;
 
-    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">EntityOrder</span>?&gt; Find(<span class="ty">OrderId</span> id, <span class="ty">CancellationToken</span> ct)
+    <span class="cm">// возвращает данные, сущность собирает Factory</span>
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">EntityDataOrder</span>?&gt; Find(
+        <span class="ty">OrderId</span> id, <span class="ty">CancellationToken</span> ct)
     {
         <span class="kw">var</span> row = <span class="kw">await</span> _db.Orders.Include(o =&gt; o.Lines)
                                   .AsNoTracking()
                                   .FirstOrDefaultAsync(o =&gt; o.Id == id.Value, ct);
-        <span class="cm">// данные собираются во вложенный record напрямую</span>
-        <span class="kw">return</span> row <span class="kw">is null</span> ? <span class="kw">null</span> : <span class="kw">new</span> <span class="ty">EntityOrder</span>(StorageOrderMapper.ToData(row));
+        <span class="kw">return</span> row <span class="kw">is null</span> ? <span class="kw">null</span> : StorageOrderMapper.ToData(row);
     }
 
-    <span class="kw">public async</span> <span class="ty">Task</span> Add(<span class="ty">EntityOrder</span> order, <span class="ty">CancellationToken</span> ct) =&gt;
-        <span class="kw">await</span> _db.Orders.AddAsync(StorageOrderMapper.ToRow(order.Snapshot()), ct);
+    <span class="kw">public async</span> <span class="ty">Task</span> Add(<span class="ty">EntityDataOrder</span> order, <span class="ty">CancellationToken</span> ct) =&gt;
+        <span class="kw">await</span> _db.Orders.AddAsync(StorageOrderMapper.ToRow(order), ct);
 }</code></pre>
       </figure>
 
@@ -823,7 +842,7 @@
     <span class="ty">IReadOnlyList</span>&lt;<span class="ty">ViewOrderLine</span>&gt; Lines)
 {
     <span class="kw">public static</span> <span class="ty">ViewOrder</span> From(
-        <span class="ty">EntityOrder</span> order, <span class="ty">EntityCustomer</span> customer, <span class="ty">ValObjMoney</span> discount)
+        <span class="ty">EntityOrder</span> order, <span class="ty">EntityDataCustomer</span> customer, <span class="ty">ValObjMoney</span> discount)
     {
         <span class="kw">var</span> data = order.Snapshot();
         <span class="kw">var</span> total = data.Lines.Aggregate(ValObjMoney.Zero, (s, l) =&gt; s + l.Amount);
@@ -873,6 +892,103 @@
     </section>
 
 
+    <!-- ============ diagrams ============ -->
+    <section class="obj" id="diagrams">
+      <div class="obj-head">
+        <span class="num">§</span>
+        <h2>Диаграммы</h2>
+      </div>
+      <p class="purpose">Как объекты работают вместе на бекенде: один сценарий — создать заказ, применить скидку, показать результат потребителю.</p>
+
+      <figure class="seq">
+        <svg viewBox="0 0 1020 585" role="img" aria-label="Диаграмма последовательности: клиент передаёт InputCreateOrder, контроллер вызывает сценарий создания заказа, тот работает с сущностью, сервисом скидки, политикой и хранилищем, наружу уходит OutputOrder">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0 0 L10 4 L0 8 z" fill="#15181d"/>
+            </marker>
+            <marker id="arr" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0 0 L10 4 L0 8 z" fill="#6b7280"/>
+            </marker>
+          </defs>
+
+          <g font-family="Inter,Segoe UI,Arial,sans-serif" font-size="14" text-anchor="middle">
+            <rect x="18" y="16" width="130" height="34" rx="8" fill="#ffffff" stroke="#d9d6cf"/>
+            <text x="83" y="38" fill="#15181d">Client</text>
+            <rect x="160" y="16" width="130" height="34" rx="8" fill="#ffffff" stroke="#d9d6cf"/>
+            <text x="225" y="38" fill="#15181d">Controller</text>
+            <rect x="302" y="16" width="130" height="34" rx="8" fill="#e7f1ee" stroke="#bcd5ce"/>
+            <text x="367" y="38" fill="#0b5d4e" font-weight="600">UseCase</text>
+            <rect x="444" y="16" width="130" height="34" rx="8" fill="#ffffff" stroke="#d9d6cf"/>
+            <text x="509" y="38" fill="#15181d">Entity</text>
+            <rect x="586" y="16" width="130" height="34" rx="8" fill="#ffffff" stroke="#d9d6cf"/>
+            <text x="651" y="38" fill="#15181d">Service</text>
+            <rect x="728" y="16" width="130" height="34" rx="8" fill="#ffffff" stroke="#d9d6cf"/>
+            <text x="793" y="38" fill="#15181d">Policy</text>
+            <rect x="870" y="16" width="130" height="34" rx="8" fill="#ffffff" stroke="#d9d6cf"/>
+            <text x="935" y="38" fill="#15181d">Storage</text>
+          </g>
+
+          <g stroke="#d5d8dd" stroke-width="1" stroke-dasharray="3 6">
+            <line x1="83" y1="50" x2="83" y2="570"/>
+            <line x1="225" y1="50" x2="225" y2="570"/>
+            <line x1="367" y1="50" x2="367" y2="570"/>
+            <line x1="509" y1="50" x2="509" y2="570"/>
+            <line x1="651" y1="50" x2="651" y2="570"/>
+            <line x1="793" y1="50" x2="793" y2="570"/>
+            <line x1="935" y1="50" x2="935" y2="570"/>
+          </g>
+
+          <g font-family="JetBrains Mono,Consolas,monospace" font-size="12.5" text-anchor="middle" fill="#2f3742">
+            <line x1="83" y1="105" x2="213" y2="105" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="148" y="94">InputCreateOrder</text>
+
+            <line x1="225" y1="145" x2="355" y2="145" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="290" y="134">Execute(ArgCreateOrder)</text>
+
+            <line x1="367" y1="185" x2="923" y2="185" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="645" y="174">Find(customerId)</text>
+
+            <line x1="935" y1="223" x2="379" y2="223" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+            <text x="657" y="212">EntityDataCustomer</text>
+
+            <line x1="367" y1="261" x2="497" y2="261" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="432" y="250">Create + AddLine</text>
+
+            <line x1="367" y1="299" x2="497" y2="299" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="432" y="288">IsValid / Snapshot</text>
+
+            <line x1="367" y1="337" x2="639" y2="337" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="503" y="326">Calculate(data, segment)</text>
+
+            <line x1="651" y1="375" x2="781" y2="375" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="716" y="364">IsEligible / RateFor</text>
+
+            <line x1="793" y1="413" x2="663" y2="413" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+            <text x="728" y="402">ставка</text>
+
+            <line x1="651" y1="451" x2="379" y2="451" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+            <text x="515" y="440">ValObjMoney — скидка</text>
+
+            <line x1="367" y1="489" x2="923" y2="489" stroke="#15181d" stroke-width="1.6" marker-end="url(#ar)"/>
+            <text x="645" y="478">Add(order.Snapshot())</text>
+
+            <line x1="367" y1="527" x2="237" y2="527" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+            <text x="302" y="516">ViewOrder</text>
+
+            <line x1="225" y1="565" x2="95" y2="565" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+            <text x="160" y="554">OutputOrder</text>
+          </g>
+        </svg>
+        <figcaption>Сценарий «создать заказ» вместе с границей API. Сплошная стрелка — вызов, пунктирная — возврат значения.</figcaption>
+      </figure>
+
+      <dl class="meta">
+        <div><dt>Участники</dt><dd><code>Client</code> → <code>InputCreateOrder</code> → <code>Controller</code>; <code>UseCaseCreateOrder</code> (<code>ICreateOrder</code>); <code>Entity</code> — <code>EntityOrder</code>/<code>EntityOrderData</code>; <code>Service</code> — <code>ServiceDiscountCalculator</code>; <code>Policy</code> — <code>PolicyVolumeDiscount</code>; <code>Storage</code> — <code>StorageOrder</code>.</dd></div>
+        <div><dt>Слои</dt><dd>Controller и Use Case — приложение; Entity, ValueObject, Service, Policy — домен; Storage — порт в домене, реализация в инфраструктуре.</dd></div>
+      </dl>
+
+      <p class="note"><b>Что видно на диаграмме.</b> Use Case знает только про интерфейсы: <code>IStorageOrder</code>, <code>IDiscountCalculator</code>, <code>ICreateOrder</code>. Правило «сколько скидки» живёт в <code>Policy</code>, а не в сервисе и не в сущности. Сущность не ходит в хранилище: её загружает и сохраняет сценарий. Наружу уходит <code>ViewOrder</code>, а на границе API он превращается в <code>OutputOrder</code> — доменные типы не покидают приложение.</p>
+    </section>
     <!-- ============ map ============ -->
     <section class="obj" id="map">
       <div class="obj-head">
@@ -915,7 +1031,7 @@
         <li><b>ValueObject</b> — immutable; все инварианты в фабрике; нет «полувалидных» конструкторов; заменяет примитив, а не оборачивает его ради красоты.</li>
         <li><b>Domain Service</b> — stateless, без Storage и транзакций; обслуживает правило, которое не принадлежит одной сущности (несколько агрегатов или внешняя политика).</li>
         <li><b>Policy</b> — числа и условия (порог, ставка, лимит) не зашиты в Domain Service, а приходят через интерфейс политики; новая ставка — новый класс или настройка, а не правка расчёта.</li>
-        <li><b>Storage</b> — интерфейс в доменных терминах; реализация одна на хранилище; нет бизнес-логики и решения о коммите.</li>
+        <li><b>Storage</b> — интерфейс в доменных терминах; возвращает данные (<code>EntityDataOrder</code>, <code>EntityDbDataOrder</code>), а не собранную сущность; реализация одна на хранилище; нет бизнес-логики и решения о коммите.</li>
         <li><b>Dto / Args / View / ParametersObject / Fields</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте; Dto не доверяем: на входе явное преобразование с валидацией; View — это данные для соседнего компонента, а не форма: без разметки, подписей и форматирования под экран.</li>
         <li><b>Пути</b> — по смыслу: слой → контекст → сценарий. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>) нет.</li>
       </ul>

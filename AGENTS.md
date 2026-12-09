@@ -84,4 +84,5 @@ HTML в корень репозитория не копируется: он жи
 - Одиннадцать объектов в фиксированном порядке: Use Case, Entity, ValueObject, Domain Service, Policy, Storage, ParametersObject, Dto, Args, View, Fields.
 - Имена с префиксом объекта в начале: `UseCaseCreateOrder`, `EntityOrder`, `ValObjMoney`, `ServiceDiscountCalculator`, `PolicyVolumeDiscount`, `StorageOrder`, `ParObjOrderSearch`, `InputCreateOrder`/`OutputOrder`, `ArgCreateOrder`, `ViewOrder`, `FieldsOrderRow`. Интерфейсы — `I` + бизнес-действие без префикса объекта (`ICreateOrder`, `IStorageOrder`). Идентификаторы и перечисления префикса не получают.
 - Все примеры кода — части одной реализации (оформление заказа), а не набор несвязанных сниппетов; имена типов сквозные.
+- Storage не собирает Entity: порт возвращает данные (`EntityDataOrder`, `EntityDbDataOrder`), сущность собирает Factory или Use Case; сохраняется `order.Snapshot()`.
 - Структура страницы (шапка с плашкой статуса, «Как читать», разделы объектов, таблица «Как не перепутать», чек-лист «Фокус на ревью») и требования к примерам заданы в промте темы.
