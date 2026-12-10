@@ -616,7 +616,7 @@
 }</code></pre>
       </figure>
 
-      <p class="note"><b>Признак, что это не Domain Service:</b> внутри появились <code>IStorageOrder</code>, <code>Commit</code> или <code>HttpClient</code>.</p>
+      <p class="note"><b>Признак, что это не Domain Service:</b> внутри появились <code>IStorageOrder</code>, <code>Commit</code> или <code>HttpClient</code>. Доменное правило не достаёт данные само — их загружает сценарий и передаёт аргументами. Если правилу нужен доступ к хранилищу, это прикладной сервис, и его место в Application.</p>
     </section>
 
     <!-- ============ 05 Policy ============ -->
@@ -667,9 +667,9 @@
       <div class="obj-head">
         <span class="num">06</span>
         <h2>Storage</h2>
-        <span class="layer">Domain / Infrastructure</span>
+        <span class="layer">Application / Infrastructure</span>
       </div>
-      <p class="purpose"><b>Назначение.</b> Абстракция доступа к данным: БД, файлы, объектное хранилище, кэш, очередь, внешний сервис. Порт (интерфейс) объявляется в терминах доменных типов, реализация (адаптер) — в инфраструктуре. Storage умеет только найти, прочитать, записать, удалить: он не решает, <i>что</i> и <i>когда</i> сохранять (это Use Case), не содержит бизнес-правил и не подменяет транзакции (Unit of Work).</p>
+      <p class="purpose"><b>Назначение.</b> Абстракция доступа к данным: БД, файлы, объектное хранилище, кэш, очередь, внешний сервис. Порт (интерфейс) объявляется там, где его вызывают, — в приложении, но в терминах доменных типов; реализация (адаптер) — в инфраструктуре. Storage умеет только найти, прочитать, записать, удалить: он не решает, <i>что</i> и <i>когда</i> сохранять (это Use Case), не содержит бизнес-правил и не подменяет транзакции (Unit of Work).</p>
 
       <div class="rules">
         <h3>Правило: Storage не собирает Entity</h3>
@@ -683,7 +683,7 @@
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Диаграмма компонентов: порт, его реализация и хранилище за ней (БД, объектное хранилище, очередь). Для реляционной БД — ER-диаграмма таблиц. Сам порт достаточно показать небольшой диаграммой классов.</dd></div>
-        <div><dt>Слой</dt><dd>порт: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/&lt;Контекст&gt;/</code>; реализация: <code>Infrastructure/&lt;Контекст&gt;/</code></dd></div>
+        <div><dt>Слой</dt><dd>порт: <code>Application/&lt;Контекст&gt;/</code>; реализация: <code>Infrastructure/&lt;Контекст&gt;/</code>. В домен порт не переносится: Domain Service в хранилище не ходит, данные ему передаёт сценарий</dd></div>
       </dl>
 
       <figure class="code">
@@ -988,7 +988,7 @@
 
       <dl class="meta">
         <div><dt>Участники</dt><dd><code>Client</code> → <code>InputCreateOrder</code> → <code>Controller</code>; <code>UseCaseCreateOrder</code> (<code>ICreateOrder</code>); <code>Entity</code> — <code>EntityOrder</code>/<code>EntityOrderData</code>; <code>Service</code> — <code>ServiceDiscountCalculator</code>; <code>Policy</code> — <code>PolicyVolumeDiscount</code>; <code>Storage</code> — <code>StorageOrder</code>.</dd></div>
-        <div><dt>Слои</dt><dd>Controller и Use Case — приложение; Entity, ValueObject, Service, Policy — домен; Storage — порт в домене, реализация в инфраструктуре.</dd></div>
+        <div><dt>Слои</dt><dd>Controller и Use Case — приложение; Entity, ValueObject, Service, Policy — домен; порт Storage объявлен в приложении, реализация — в инфраструктуре.</dd></div>
       </dl>
 
       <p class="note"><b>Что видно на диаграмме.</b> Use Case знает только про интерфейсы: <code>IStorageOrder</code>, <code>IDiscountCalculator</code>, <code>ICreateOrder</code>. Правило «сколько скидки» живёт в <code>Policy</code>, а не в сервисе и не в сущности. Сущность не ходит в хранилище: её загружает и сохраняет сценарий. Наружу уходит <code>ViewOrder</code>, а на границе API он превращается в <code>OutputOrder</code> — доменные типы не покидают приложение.</p>
@@ -1011,7 +1011,7 @@
             <tr><td>ValueObject</td><td>нет</td><td>да (над значением)</td><td>да, при создании</td><td>домен</td></tr>
             <tr><td>Domain Service</td><td>нет</td><td>да</td><td>правила нескольких объектов</td><td>домен</td></tr>
             <tr><td>Policy</td><td>нет</td><td>да (условия и ставки)</td><td>нет</td><td>домен; реализация — домен или инфраструктура</td></tr>
-            <tr><td>Storage (порт)</td><td>нет</td><td>контракт доступа к данным</td><td>нет</td><td>домен или приложение</td></tr>
+            <tr><td>Storage (порт)</td><td>нет</td><td>контракт доступа к данным</td><td>нет</td><td>приложение; в домене не объявляется — Domain Service в хранилище не ходит</td></tr>
             <tr><td>Storage (реализация)</td><td>нет</td><td>доступ к данным</td><td>нет</td><td>инфраструктура</td></tr>
             <tr><td>ParametersObject</td><td>нет</td><td>нет</td><td>нет</td><td>внутренний вызов, не выходит за границу процесса</td></tr>
             <tr><td>Dto</td><td>нет</td><td>нет</td><td>нет; данные не доверенные — преобразование с валидацией</td><td>внешняя граница</td></tr>

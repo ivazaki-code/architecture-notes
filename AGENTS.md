@@ -90,4 +90,5 @@ HTML в корень репозитория не копируется: он жи
 - Имена с префиксом объекта в начале: `UseCaseCreateOrder`, `EntityOrder`, `ValObjMoney`, `ServiceDiscountCalculator`, `PolicyVolumeDiscount`, `StorageOrder`, `ParObjOrderSearch`, `InputCreateOrder`/`OutputOrder`, `ArgCreateOrder`, `ViewOrder`, `FieldsOrderRow`. Интерфейсы — `I` + бизнес-действие без префикса объекта (`ICreateOrder`, `IStorageOrder`). Идентификаторы и перечисления префикса не получают.
 - Все примеры кода — части одной реализации (оформление заказа), а не набор несвязанных сниппетов; имена типов сквозные.
 - Storage не собирает Entity: порт возвращает данные (`EntityDataOrder`, `EntityDbDataOrder`), сущность собирает Factory или Use Case; сохраняется `order.Snapshot()`.
+- Порт Storage живёт в Application (в терминах доменных типов), реализация — в Infrastructure. В домен он не переносится: Domain Service в хранилище не ходит, данные передаёт сценарий.
 - Структура страницы (шапка с плашкой статуса, «Как читать», разделы объектов, таблица «Как не перепутать», чек-лист «Фокус на ревью») и требования к примерам заданы в промте темы.
