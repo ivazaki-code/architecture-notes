@@ -53,6 +53,14 @@
   .card p{margin:0;color:#3f4653;font-size:.96rem}
   .tags{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 0;padding:0}
   .tags li{font:500 .74rem/1 var(--mono);color:#4a5260;background:#f3f1ea;border-radius:999px;padding:.32rem .6rem}
+  .card-status{display:flex;flex-wrap:wrap;gap:.65rem 1.25rem;margin:1rem 0 0;padding-top:.9rem;border-top:1px solid var(--rule)}
+  .card-status-item{display:flex;flex-direction:column;gap:.28rem}
+  .card-status-k{font:600 .64rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .card-status .v{display:inline-flex;align-items:center;gap:.38rem;font-weight:600;font-size:.86rem;color:var(--ink)}
+  .card-status .v::before{content:"";width:.5rem;height:.5rem;border-radius:50%;flex:none}
+  .card-status .v-wip::before{background:#b8860b}
+  .card-status .v-ok::before{background:#0b8a6f}
+  .card-status .v-off::before{background:#9aa1ab}
   .card-go{margin-top:auto;padding-top:1.1rem;font:600 .86rem/1 var(--sans);color:var(--accent);display:flex;align-items:center;gap:.4rem}
   .card-go span{transition:transform .18s ease}
   .card:hover .card-go span{transform:translateX(3px)}
@@ -88,7 +96,7 @@
 
   <ul class="cards">
     <li>
-      <a class="card" href="key-objects.html">
+      <a class="card" href="key-objects.html" data-status-key="key-objects">
         <span class="card-kicker">Код · объектная модель</span>
         <h2>Ключевые объекты кода</h2>
         <p>Десять объектов, на которых держится архитектура: по ним планируется задача, строится UML и распределяется основное внимание на ревью. Назначение, диаграммы, слой и пример кода для каждого.</p>
@@ -100,7 +108,7 @@
     </li>
 
     <li>
-      <a class="card" href="code-quality-criteria.html">
+      <a class="card" href="code-quality-criteria.html" data-status-key="code-quality-criteria">
         <span class="card-kicker">Проверка · качество кода</span>
         <h2>Критерии оценки качества кода</h2>
         <p>Двенадцать критериев проверки качества кода по 10-балльной шкале: цели, примеры хорошего и плохого кода и шкала интерпретации.</p>
@@ -112,7 +120,7 @@
     </li>
 
     <li>
-      <a class="card" href="methodology.html">
+      <a class="card" href="methodology.html" data-status-key="methodology">
         <span class="card-kicker">Процесс · методология</span>
         <h2>Семь этапов разработки с контуром кайдзен</h2>
         <p>Один поток от идеи бизнес-заказчика до эксплуатации: вход и выход каждого этапа, передаваемые знания, порядок работы и пять правил, на которых держится схема.</p>
@@ -124,7 +132,7 @@
     </li>
 
     <li>
-      <a class="card" href="db-normalization.html">
+      <a class="card" href="db-normalization.html" data-status-key="db-normalization">
         <span class="card-kicker">Данные · проектирование БД</span>
         <h2>Нормализация БД</h2>
         <p>Правила 1НФ–4НФ на одном сквозном примере: таблица из Excel последовательно превращается в семь таблиц, где каждый факт хранится один раз.</p>
@@ -142,5 +150,6 @@
   <p><a href="https://github.com/ivazaki-code/architecture-notes">Репозиторий на GitHub</a></p>
 </footer>
 
+<script src="statuses.js"></script>
 </body>
 </html>

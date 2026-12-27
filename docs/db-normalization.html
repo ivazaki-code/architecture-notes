@@ -48,6 +48,7 @@
   .statusbar .v::before{content:"";width:.5rem;height:.5rem;border-radius:50%;flex:none}
   .v-wip::before{background:#b8860b}
   .v-ok::before{background:#0b8a6f}
+  .v-off::before{background:#9aa1ab}
   .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 0;padding:0}
   .chips li{font:500 .78rem/1 var(--mono);color:var(--accent);background:var(--accent-soft);border:1px solid #cfe3dd;border-radius:999px;padding:.45rem .8rem}
 
@@ -228,10 +229,7 @@
     <p class="kicker">Базы данных · Моя формализация</p>
     <h1>Нормализация БД</h1>
     <p class="lede">Правила первой–четвёртой нормальных форм на одном сквозном примере: одна таблица из Excel постепенно превращается в семь таблиц, где каждый факт хранится один раз. Объяснение — для начинающих, простыми словами.</p>
-    <div class="statusbar" role="note" aria-label="Статус документа">
-      <span class="statusbar-item"><span class="k">Статус</span><span class="v v-wip">в проработке</span></span>
-      <span class="statusbar-item"><span class="k">Применение</span><span class="v v-ok">применяется</span></span>
-    </div>
+    <div class="statusbar" role="note" aria-label="Статус и применение" data-status-key="db-normalization"></div>
     <ul class="chips">
       <li>1НФ → 4НФ</li>
       <li>сквозной пример</li>
@@ -1498,5 +1496,6 @@
   sections.forEach(function (s) { observer.observe(s); });
 })();
 </script>
+<script src="statuses.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='../statuses.js';document.body.appendChild(s);"></script>
 </body>
 </html>

@@ -54,6 +54,7 @@
   .statusbar .v{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
   .statusbar .v::before{content:"";width:7px;height:7px;border-radius:50%;flex:none}
   .v-wip::before{background:#b8860b}
+  .v-ok::before{background:#0b8a6f}
   .v-off::before{background:#9aa1ab}
   .status-note{margin:12px 0 0;max-width:80ch;font-size:13px;line-height:1.55;color:var(--muted)}
 
@@ -397,10 +398,7 @@
       <div><dt>Контур улучшений</dt><dd>PDCA, три уровня</dd></div>
       <div><dt>Основание</dt><dd>Agile, кайдзен, ГОСТ Р ИСО/МЭК 12207</dd></div>
     </dl>
-    <div class="statusbar">
-      <span class="statusbar-item"><span class="k">Статус</span><span class="v v-wip">в проработке</span></span>
-      <span class="statusbar-item"><span class="k">Применение</span><span class="v v-off">не применяется</span></span>
-    </div>
+    <div class="statusbar" role="note" aria-label="Статус и применение" data-status-key="methodology"></div>
     <p class="status-note">Документ уточняется под ожидаемые процессы. Состав этапов, артефактов и чек-листов будет меняться.</p>
   </div>
 </header>
@@ -2011,5 +2009,6 @@
   }
 })();
 </script>
+<script src="statuses.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='../statuses.js';document.body.appendChild(s);"></script>
 </body>
 </html>

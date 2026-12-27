@@ -53,9 +53,10 @@
   .statusbar-item + .statusbar-item{border-left:1px solid var(--line)}
   .statusbar .k{font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .statusbar .v{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
-  .statusbar .v::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:#b8860b}
-  .statusbar .v.wip::before{background:#b8860b}
-  .statusbar .v.used::before{background:var(--accent)}
+  .statusbar .v::before{content:"";width:7px;height:7px;border-radius:50%;flex:none}
+  .statusbar .v.v-wip::before{background:#b8860b}
+  .statusbar .v.v-ok::before{background:var(--accent)}
+  .statusbar .v.v-off::before{background:#9aa1ab}
 
   /* секции */
   .sec-head{border-top:2px solid var(--ink);padding-top:14px;margin:0 0 26px}
@@ -109,10 +110,7 @@
     <p class="lede">12 критериев для объективной проверки кода по 10-балльной шкале, оформленных по мотивам Роберта Мартина
     («Чистый код»), принципов SOLID и GRASP. Каждая карточка — название, минимальный целевой балл
     и пример нарушений в коде.</p>
-    <div class="statusbar" role="group" aria-label="Статус и применение">
-      <span class="statusbar-item"><span class="k">Статус</span><span class="v wip">в проработке</span></span>
-      <span class="statusbar-item"><span class="k">Применение</span><span class="v used">применяется</span></span>
-    </div>
+    <div class="statusbar" role="group" aria-label="Статус и применение" data-status-key="code-quality-criteria"></div>
   </header>
 
   <div class="stat-strip">
@@ -279,5 +277,6 @@ Assert.True(ok);</pre></div>
 
   <footer>Критерии оценки качества кода · Многопрофильный помощник для ревью · v1.0</footer>
 </div>
+<script src="statuses.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='../statuses.js';document.body.appendChild(s);"></script>
 </body>
 </html>
