@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нормализация БД — правила 1НФ–4НФ на сквозном примере</title>
+<meta name="description" content="Нормализация баз данных для начинающих: 1НФ, 2НФ, 3НФ и 4НФ простыми словами на одном сквозном примере заказов интернет-магазина.">
+<style>
+  :root{
+    --paper:#faf9f6;
+    --panel:#ffffff;
+    --ink:#15181d;
+    --muted:#6b7280;
+    --rule:#e5e3dd;
+    --accent:#0b5d4e;
+    --accent-soft:#e7f1ee;
+    --code-bg:#11161d;
+    --code-ink:#e6e8ea;
+    --code-dim:#8b97a6;
+    --note:#8a4b1f;
+    --bad:#a03a3a;
+    --mono:"JetBrains Mono",Consolas,"Cascadia Mono","SF Mono",ui-monospace,monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:.6rem 1rem;z-index:99}
+  .skip:focus{left:1rem;top:1rem}
+
+  /* ---------- masthead ---------- */
+  .masthead{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#ffffff 0%,var(--paper) 100%)}
+  .masthead-inner{max-width:1250px;margin:0 auto;padding:clamp(2.4rem,5vw,4.2rem) clamp(1.1rem,4vw,2.5rem) clamp(1.8rem,3vw,2.6rem)}
+  .kicker{margin:0 0 .9rem;font:600 .74rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{margin:0 0 .7rem;font-size:clamp(2rem,5.2vw,3.2rem);line-height:1.06;letter-spacing:-.025em;font-weight:650}
+  .lede{margin:0;max-width:62ch;font-size:clamp(1rem,1.5vw,1.14rem);color:#3f4653}
+  .statusbar{display:inline-flex;flex-wrap:wrap;margin:1.5rem 0 0;background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+  .statusbar-item{display:flex;align-items:center;gap:.55rem;padding:.58rem .95rem;font-size:.9rem;line-height:1.2}
+  .statusbar-item + .statusbar-item{border-left:1px solid var(--rule)}
+  .statusbar .k{font:600 .68rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .statusbar .v{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;color:var(--ink)}
+  .statusbar .v::before{content:"";width:.5rem;height:.5rem;border-radius:50%;flex:none}
+  .v-wip::before{background:#b8860b}
+  .v-ok::before{background:#0b8a6f}
+  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 0;padding:0}
+  .chips li{font:500 .78rem/1 var(--mono);color:var(--accent);background:var(--accent-soft);border:1px solid #cfe3dd;border-radius:999px;padding:.45rem .8rem}
+
+  /* ---------- layout ---------- */
+  .shell{max-width:1250px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem) 5rem;display:grid;grid-template-columns:216px minmax(0,1fr);gap:clamp(1.4rem,3vw,2.6rem);align-items:start}
+  .toc{position:sticky;top:1.5rem;padding:2.2rem 0 0;font-size:.9rem}
+  .toc h2{margin:0 0 .7rem;font:600 .72rem/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+  .toc li{margin:0}
+  .toc a{display:flex;gap:.55rem;padding:.4rem .2rem .4rem .75rem;color:#4a5260;text-decoration:none;border-left:2px solid transparent;margin-left:-1px;line-height:1.35}
+  .toc a span{font:500 .72rem/1.5 var(--mono);color:#9aa1ab;min-width:1.3em}
+  .toc a:hover{color:var(--ink)}
+  .toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .toc a.active span{color:var(--accent)}
+  .toc .toc-extra{margin-top:1rem;padding-left:.75rem;display:flex;flex-direction:column;gap:.35rem}
+  .toc .toc-extra a{display:block;padding:.15rem 0;border:0;margin:0;font-size:.85rem}
+
+  main{padding-top:2.2rem;min-width:0}
+
+  /* ---------- intro ---------- */
+  .intro{border:1px solid var(--rule);border-radius:14px;background:var(--panel);padding:1.5rem 1.6rem}
+  .intro h2{margin:0 0 .6rem;font-size:1.05rem;letter-spacing:-.01em}
+  .intro p{margin:0 0 .8rem;color:#3f4653}
+  .intro p:last-child{margin-bottom:0}
+  .intro .table-wrap{margin-top:.2rem}
+
+  /* ---------- section ---------- */
+  .obj{margin:clamp(2.6rem,5vw,4rem) 0 0;scroll-margin-top:1.2rem}
+  .obj-head{display:flex;align-items:baseline;gap:.9rem;flex-wrap:wrap;padding-bottom:.7rem;border-bottom:2px solid var(--ink)}
+  .obj-head .num{font:600 .9rem/1 var(--mono);color:#a9b0ba}
+  .obj-head h2{margin:0;font-size:clamp(1.35rem,2.4vw,1.72rem);letter-spacing:-.02em;line-height:1.2}
+  .obj-head .layer{margin-left:auto;font:600 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:.35rem .55rem}
+  .purpose{margin:1.1rem 0 0;font-size:1.02rem;color:#242a33}
+  .purpose b{font-weight:650}
+  .rules{margin:1.2rem 0 0;background:#fdfcf8;border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:.9rem 1.1rem}
+  .rules h3{margin:0 0 .45rem;font:600 .74rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .rules ul{margin:0;padding-left:1.05rem}
+  .rules li{margin:.3rem 0;font-size:.95rem;color:#313742}
+  .rules code{font-size:.88em}
+
+  .def{margin:1.1rem 0 0;background:#f5f3ed;border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0 10px 10px 0;padding:.8rem 1.05rem}
+  .def-label{display:block;margin:0 0 .35rem;font:600 .7rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .def p{margin:0;font-size:.94rem;line-height:1.58;color:#2f3640}
+  .def p + p{margin-top:.55rem}
+  .def b{color:var(--ink);font-weight:650}
+
+  code{font-family:var(--mono);font-size:.84em;background:#eeece6;border-radius:4px;padding:.1em .38em;color:#2a3038}
+
+  /* ---------- callouts ---------- */
+  .note{margin:1rem 0 0;font-size:.92rem;color:#5c4529;background:#fdf6ec;border:1px solid #f0dfc4;border-radius:10px;padding:.8rem 1rem}
+  .note b{color:var(--note)}
+  .issue{margin:1rem 0 0;font-size:.92rem;color:#6b2a2a;background:#fbeeee;border:1px solid #f0c9c9;border-radius:10px;padding:.8rem 1rem}
+  .issue b{color:var(--bad)}
+  .issue ul{margin:.4rem 0 0;padding-left:1.05rem}
+  .issue li{margin:.25rem 0}
+  .check{margin:1rem 0 0;font-size:.92rem;color:#234b42;background:var(--accent-soft);border:1px solid #cfe3dd;border-radius:10px;padding:.8rem 1rem}
+  .check b{color:var(--accent)}
+
+  .bound{display:grid;gap:.55rem;margin:.9rem 0 0;padding:0;list-style:none}
+  .bound li{display:grid;grid-template-columns:8.4rem minmax(0,1fr);gap:.8rem;font-size:.94rem;color:#3f4653;padding-top:.55rem;border-top:1px dashed var(--rule)}
+  .bound b{font:600 .74rem/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .bound.wide li{grid-template-columns:13.5rem minmax(0,1fr)}
+
+  ol.steps{margin:.8rem 0 0;padding-left:1.25rem}
+  ol.steps li{margin:.35rem 0;color:#313742;font-size:.97rem}
+
+  /* ---------- code ---------- */
+  figure.code{margin:1.1rem 0 0}
+  figure.code figcaption{display:flex;gap:.6rem;align-items:center;font:500 .74rem/1 var(--mono);color:var(--muted);padding:0 0 .45rem .2rem}
+  figure.code figcaption .lang{color:var(--accent);font-weight:600;letter-spacing:.04em}
+  pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:1.05rem 1.15rem;white-space:pre-wrap;overflow-wrap:break-word;font-family:var(--mono);font-size:.79rem;line-height:1.66;tab-size:4;border:1px solid #1d2530}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  pre::-webkit-scrollbar{height:9px}
+  pre::-webkit-scrollbar-thumb{background:#2b3644;border-radius:9px}
+  .cm{color:#6f7c8c;font-style:normal}
+  .kw{color:#8fd0c0}
+  .st{color:#e3c08a}
+  .ty{color:#9dc1ea}
+
+  /* ---------- tables ---------- */
+  .table-wrap{margin:1.1rem 0 0;overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+  thead th{text-align:left;font:600 .72rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:.8rem .9rem;border-bottom:1px solid var(--rule);background:#fbfaf6;white-space:nowrap}
+  tbody td{padding:.62rem .9rem;border-bottom:1px solid #f0eee8;color:#313742;vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+  tbody td:first-child{font-weight:600;color:var(--ink)}
+  tbody tr:hover td{background:#fbfaf6}
+
+  figure.tbl{margin:1.1rem 0 0}
+  figure.tbl figcaption{font:500 .74rem/1.4 var(--mono);color:var(--muted);padding:0 0 .45rem .2rem}
+  figure.tbl figcaption b{color:var(--accent);font-weight:600}
+  figure.tbl .table-wrap{margin:0}
+  table.data{font-size:.8rem;min-width:680px}
+  table.data thead th{padding:.65rem .75rem;font-size:.66rem;letter-spacing:.06em}
+  table.data tbody td{padding:.5rem .75rem;font-size:.78rem;line-height:1.45;font-family:var(--mono);white-space:nowrap}
+  table.data tbody td:first-child{font-weight:600}
+  table.data.wide{min-width:1040px}
+  table.data.wide tbody td{white-space:normal;font-family:var(--sans);min-width:110px}
+  table.data.wide tbody td:first-child{min-width:60px}
+
+  /* ---------- schema diagram ---------- */
+  figure.schema{margin:1.2rem 0 0}
+  figure.schema svg{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:.6rem}
+  figure.schema figcaption{font:500 .74rem/1.4 var(--mono);color:var(--muted);padding:.55rem 0 0 .2rem}
+  .ent-box{fill:#fff;stroke:#c9c5bb;stroke-width:1.5}
+  .ent-name{font-family:var(--mono);font-size:12.5px;font-weight:600;fill:#15181d}
+  .ent-key{font-family:var(--mono);font-size:10px;font-weight:600;fill:#0b5d4e}
+  .ent-fk{font-family:var(--mono);font-size:10px;font-weight:600;fill:#8a4b1f}
+  .ent-col{font-family:var(--mono);font-size:10px;fill:#4a5260}
+  .rel{stroke:#8a97a1;stroke-width:1.5;fill:none}
+  .ent-box.is-bad{fill:#fdf3f3;stroke:#d9a3a3}
+  .ent-box.is-new{fill:#f2f8f6;stroke:#76ab9e}
+
+  /* ---------- ERD pairs (было / стало) ---------- */
+  figure.erd-pair{margin:1.2rem 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+  figure.erd-pair > figcaption{font:500 .74rem/1.4 var(--mono);color:var(--muted);padding:0 0 .1rem .2rem}
+  figure.erd-pair > figcaption b{color:var(--accent);font-weight:600}
+  .erd{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:.75rem .85rem .65rem;min-width:0}
+  .erd-label{margin:0 0 .45rem;font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .erd-label .tag-bad{color:var(--bad)}
+  .erd-label .tag-good{color:var(--accent)}
+  .erd-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .erd svg{display:block;width:100%;height:auto;min-width:760px}
+
+  /* ---------- checklist / myths ---------- */
+  .checklist{list-style:none;margin:1.1rem 0 0;padding:0;display:grid;gap:.55rem}
+  .checklist li{position:relative;padding:.75rem .95rem .75rem 2.5rem;background:var(--panel);border:1px solid var(--rule);border-radius:10px;font-size:.95rem;color:#313742}
+  .checklist li::before{content:"";position:absolute;left:.95rem;top:1.05rem;width:.62rem;height:.62rem;border:2px solid var(--accent);border-radius:3px}
+  .checklist b{color:var(--ink)}
+
+  ul.myths{list-style:none;margin:1.1rem 0 0;padding:0;display:grid;gap:.55rem}
+  ul.myths li{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--note);border-radius:0 10px 10px 0;padding:.75rem .95rem;font-size:.95rem;color:#313742}
+  ul.myths b{color:var(--ink)}
+
+  footer{margin-top:3.4rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+
+  @media (max-width:1150px){
+    figure.schema{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    figure.schema svg{min-width:860px}
+  }
+  @media (max-width:980px){
+    .shell{grid-template-columns:minmax(0,1fr);padding-bottom:3.5rem}
+    .toc{position:static;padding-top:1.2rem;border-bottom:1px solid var(--rule);padding-bottom:1rem}
+    .toc ol{display:flex;flex-wrap:wrap;gap:.2rem;border-left:0}
+    .toc li{flex:0 0 auto}
+    .toc a{border-left:0;border-bottom:2px solid transparent;padding:.25rem .5rem}
+    .toc a.active{border-left:0;border-bottom-color:var(--accent)}
+    .toc .toc-extra{flex-direction:row;flex-wrap:wrap;gap:.8rem;padding-left:0}
+    main{padding-top:1.4rem}
+  }
+  @media (max-width:560px){
+    .bound li,.bound.wide li{grid-template-columns:1fr;gap:.15rem}
+    pre{font-size:.78rem;padding:.9rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+  @media print{
+    .toc{display:none}
+    .shell{display:block;max-width:none;padding:0}
+    .masthead-inner{padding:0 0 1rem}
+    body{background:#fff;font-size:10.5pt}
+    pre{background:#f4f4f2;color:#111;border:1px solid #ddd;white-space:pre-wrap;word-break:break-word}
+    .cm{color:#666}.kw{color:#064}.st{color:#7a4a00}.ty{color:#123f80}
+    figure.schema svg{min-width:0}
+    .obj{break-inside:avoid-page}
+    .obj-head{border-bottom-width:1px}
+    .note,.issue,.check,.rules,.def,figure.tbl,figure.schema.erd,.erd{break-inside:avoid}
+    .erd svg{min-width:0}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">Базы данных · Моя формализация</p>
+    <h1>Нормализация БД</h1>
+    <p class="lede">Правила первой–четвёртой нормальных форм на одном сквозном примере: одна таблица из Excel постепенно превращается в семь таблиц, где каждый факт хранится один раз. Объяснение — для начинающих, простыми словами.</p>
+    <div class="statusbar" role="note" aria-label="Статус документа">
+      <span class="statusbar-item"><span class="k">Статус</span><span class="v v-wip">в проработке</span></span>
+      <span class="statusbar-item"><span class="k">Применение</span><span class="v v-ok">применяется</span></span>
+    </div>
+    <ul class="chips">
+      <li>1НФ → 4НФ</li>
+      <li>сквозной пример</li>
+      <li>SQL · примеры</li>
+      <li>для начинающих</li>
+    </ul>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="toc">
+    <h2>Содержание</h2>
+    <ol>
+      <li><a href="#why"><span>01</span>Зачем нормализовать</a></li>
+      <li><a href="#deps"><span>02</span>Ключи и зависимости</a></li>
+      <li><a href="#nf1"><span>03</span>1НФ — атомарность</a></li>
+      <li><a href="#nf2"><span>04</span>2НФ — полная функциональная зависимость</a></li>
+      <li><a href="#nf3"><span>05</span>3НФ — без транзитивных зависимостей</a></li>
+      <li><a href="#nf4"><span>06</span>4НФ — без независимых списков</a></li>
+      <li><a href="#final"><span>07</span>Итоговая схема</a></li>
+      <li><a href="#mistakes"><span>08</span>Частые ошибки</a></li>
+      <li><a href="#review"><span>09</span>Фокус на ревью</a></li>
+    </ol>
+  </aside>
+
+  <main id="main">
+
+    <section class="intro" aria-labelledby="intro-h">
+      <h2 id="intro-h">Как читать эту статью</h2>
+      <p><b>Нормализация</b> — это последовательность шагов, после которых в таблицах не остаётся дублирования, из-за которого одни и те же данные приходится править в нескольких местах. Шаги называются нормальными формами и нумеруются: 1НФ, 2НФ, 3НФ, 4НФ. Каждая следующая форма — это предыдущая плюс одно новое требование, поэтому проходить их нужно по порядку.</p>
+      <p>Разбираем всё на одном сквозном примере: интернет-магазин, выгрузка заказов из Excel. Сначала это одна таблица «как получилось», в конце — семь таблиц. Данные не выбрасываются: меняется только способ их хранения. Один и тот же набор заказов, клиентов, товаров и менеджеров проходит через все четыре шага, поэтому видно, что именно добавляет каждый.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Форма</th><th>Что добавляет</th><th>Вопрос для проверки</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1НФ</td><td>атомарные значения, нет повторяющихся групп, есть первичный ключ</td><td>В каждой ячейке ровно одно значение?</td></tr>
+            <tr><td>2НФ</td><td>нет частичных зависимостей от части ключа-кандидата</td><td>Зависит ли неключевой столбец от части ключа-кандидата?</td></tr>
+            <tr><td>3НФ</td><td>нет транзитивных зависимостей</td><td>Не зависит ли столбец от другого неключевого столбца?</td></tr>
+            <tr><td>4НФ</td><td>нет независимых многозначных зависимостей</td><td>Нет ли у одной записи двух независимых списков?</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note"><b>Почему до 4НФ.</b> В обычном приложении таблицы почти всегда заканчивают на 3НФ. До 4НФ доходят там, где у одной сущности есть два независимых списка: несколько телефонов и несколько адресов, несколько поставщиков и несколько складов. Пятая и шестая формы существуют, но в прикладной разработке встречаются редко — их оставляем за рамками. Между 3НФ и 4НФ формально стоит нормальная форма Бойса–Кодда (BCNF); коротко о ней — в разделе про 4НФ.</p>
+      <p class="note"><b>Сквозной пример.</b> Все таблицы, строки и запросы в статье — части одного кейса. Коды <code>C1</code>, <code>C2</code>, <code>M1</code>, <code>P1</code>–<code>P3</code> условные: они нужны, чтобы связи читались глазами; расшифровка — в таблице ниже. Сумма заказа не хранится — она считается из цены и количества, иначе пришлось бы менять её при каждом изменении цены.</p>
+
+      <figure class="tbl">
+        <figcaption><b>Коды в примере</b> · расшифровка, чтобы не искать значения по таблицам</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>Код</th><th>Что означает в статье</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1001</td><td>заказ клиента C1 (Иванов Иван): Клавиатура — 1 шт., Мышь — 2 шт.</td></tr>
+              <tr><td>1002</td><td>заказ клиента C2 (Сидорова Анна): Монитор — 1 шт.</td></tr>
+              <tr><td>1003</td><td>заказ клиента C1 (Иванов Иван): Мышь — 1 шт.</td></tr>
+              <tr><td>C1</td><td>клиент Иванов Иван</td></tr>
+              <tr><td>C2</td><td>клиент Сидорова Анна</td></tr>
+              <tr><td>M1</td><td>менеджер Петров Пётр, +7 900 300-30-30</td></tr>
+              <tr><td>P1</td><td>товар «Клавиатура», 2 500 ₽</td></tr>
+              <tr><td>P2</td><td>товар «Мышь», 800 ₽</td></tr>
+              <tr><td>P3</td><td>товар «Монитор», 18 000 ₽</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p class="note"><b>Про ключи в примере.</b> У каждой таблицы — один простой первичный ключ: <code>order_no</code>, <code>product_id</code>, <code>position_id</code>, <code>order_item_id</code> и другие. Составные первичные ключи мы не используем: с ними легко запутаться, какая часть ключа что определяет. Где строки должны быть уникальны по нескольким столбцам («заказ + товар», «клиент + телефон»), это ограничение <code>UNIQUE</code> — естественный ключ.</p>
+      <p class="note"><b>Обозначения на ERD.</b> В блоках таблиц перечислены все столбцы: <b>PK</b> — первичный ключ, <b>FK</b> — внешний ключ. Ограничения <code>UNIQUE</code> в ERD не показаны — они есть в тексте и SQL. Связь «один ко многим» показана вороньей лапкой: засечка — у таблицы «один», «воронья лапка» — у таблицы «многие». Это кардинальность связи, а не функциональная зависимость из раздела «Ключи и зависимости». Красная рамка — таблица с нарушением на шаге, зелёная — новая таблица.</p>
+    </section>
+
+    <!-- ============ 01 why ============ -->
+    <section class="obj" id="why">
+      <div class="obj-head">
+        <span class="num">01</span>
+        <h2>Зачем нормализовать</h2>
+      </div>
+
+      <p class="purpose">Хорошая таблица хранит один факт в одном месте. Если один и тот же факт записан в десяти строках, рано или поздно девять исправят, а одну забудут — и в данных появятся два разных ответа. Нормализация — способ этого не допустить.</p>
+
+      <figure class="tbl">
+        <figcaption><b>Исходные данные</b> · orders_raw — лист Excel, одна строка на заказ</figcaption>
+        <div class="table-wrap">
+          <table class="data wide">
+            <thead>
+              <tr><th>order_no</th><th>order_date</th><th>client</th><th>client_phones</th><th>client_addresses</th><th>items</th><th>manager</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1001</td>
+                <td>12.01.2026</td>
+                <td>Иванов Иван</td>
+                <td>+7 900 100-10-10<br>+7 900 100-10-11</td>
+                <td>ул. Ленина, 1<br>ул. Мира, 5</td>
+                <td>Клавиатура — 1 шт. × 2 500 ₽<br>Мышь — 2 шт. × 800 ₽</td>
+                <td>Петров Пётр,<br>+7 900 300-30-30</td>
+              </tr>
+              <tr>
+                <td>1002</td>
+                <td>13.01.2026</td>
+                <td>Сидорова Анна</td>
+                <td>+7 900 200-20-20</td>
+                <td>ул. Мира, 5</td>
+                <td>Монитор — 1 шт. × 18 000 ₽</td>
+                <td>Петров Пётр,<br>+7 900 300-30-30</td>
+              </tr>
+              <tr>
+                <td>1003</td>
+                <td>14.01.2026</td>
+                <td>Иванов Иван</td>
+                <td>+7 900 100-10-10<br>+7 900 100-10-11</td>
+                <td>ул. Ленина, 1<br>ул. Мира, 5</td>
+                <td>Мышь — 1 шт. × 800 ₽</td>
+                <td>Петров Пётр,<br>+7 900 300-30-30</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p class="issue"><b>Аномалия обновления.</b> Цена мыши (товар P2, 800 ₽) записана в двух заказах — 1001 и 1003. Подняли цену до 900 ₽: править надо обе строки. Забыли одну — в одном заказе мышь стоит 800 ₽, в другом 900 ₽, и непонятно, где правильно. Телефон менеджера M1 (Петров Пётр, +7 900 300-30-30) и того хуже: он есть в каждой строке.</p>
+      <p class="issue"><b>Аномалия вставки.</b> Новый товар нельзя завести, пока его никто не заказал: для товара нет строки без заказа. Нового клиента — тоже: его телефон и адрес существуют только внутри строки заказа.</p>
+      <p class="issue"><b>Аномалия удаления.</b> Удалили заказ 1002 клиентки C2 (Сидорова Анна) — вместе с ним пропали её телефон +7 900 200-20-20 и адрес «ул. Мира, 5»: других заказов у неё в таблице нет.</p>
+
+      <p class="purpose">Все три аномалии растут из одного: в строке смешаны факты о разных вещах — о заказе, клиенте, менеджере и товаре. Нормализация раскладывает их по таблицам, где у каждого факта своё место. Исходную таблицу до применения правил иногда называют «0НФ» — термин неформальный, но удобный: «нулевая» форма значит, что правил ещё не применяли.</p>
+    </section>
+
+    <!-- ============ 02 dependencies ============ -->
+    <section class="obj" id="deps">
+      <div class="obj-head">
+        <span class="num">02</span>
+        <h2>Ключи и зависимости</h2>
+      </div>
+
+      <p class="purpose">Чтобы говорить о нормальных формах, хватает пяти понятий. Все они — об одном: что от чего зависит в таблице.</p>
+
+      <ul class="bound wide">
+        <li><b>Ключ</b><span><b>Первичный ключ</b> — столбец, который однозначно определяет строку. В примере у каждой таблицы он простой и один: <code>order_no</code>, <code>product_id</code>, <code>order_item_id</code>. Набор столбцов, который тоже мог бы быть первичным, называют <b>ключом-кандидатом</b> (естественным ключом). Например, позицию заказа однозначно задаёт пара <code>(order_no, product_id)</code>. Составной первичный ключ мы не используем — вместо этого пара объявлена уникальной через <code>UNIQUE</code>, а первичный ключ остаётся простым.</span></li>
+        <li><b>Функциональная зависимость</b><span>Запись <code>A → B</code> читается «A определяет B»: зная A, мы получаем ровно одно значение B. Например, <code>order_no → order_date</code>: у заказа одна дата. Обратное неверно: по дате заказа номер узнать нельзя.</span></li>
+        <li><b>Частичная зависимость</b><span>Неключевой столбец зависит только от части составного ключа-кандидата. В таблице <code>order_positions</code> естественный ключ — пара <code>(order_no, product_id)</code> (на неё стоит <code>UNIQUE</code>). Дата заказа зависит только от <code>order_no</code>; <code>product_id</code> ей не нужен. Это нарушение 2НФ.</span></li>
+        <li><b>Транзитивная зависимость</b><span>Зависимость идёт цепочкой через другой неключевой столбец: <code>order_no → client_id → client_name</code>. По номеру заказа имя клиента тоже определяется, но не напрямую. Такая цепочка нарушает 3НФ.</span></li>
+        <li><b>Многозначная зависимость</b><span>Запись <code>A →→ B</code> означает: одному A соответствует несколько значений B. <code>client_id →→ phone</code> — у клиента может быть несколько телефонов. Если таких независимых списков у одного ключа два, нарушается 4НФ.</span></li>
+      </ul>
+
+      <p class="note"><b>Ещё один термин из теории.</b> <b>Суперключ</b> — набор столбцов, который однозначно определяет строку. Ключ-кандидат — минимальный суперключ. Если в определении 3НФ или 4НФ написано «X — суперключ», это значит, что набор X определяет строку целиком, возможно, с лишними столбцами.</p>
+
+      <p class="purpose">Неключевой столбец — тот, что не входит в первичный ключ. Дальше в каждом разделе один и тот же порядок: правило → что не так в примере → как исправить → как проверить.</p>
+    </section>
+
+    <!-- ============ 03 1NF ============ -->
+    <section class="obj" id="nf1">
+      <div class="obj-head">
+        <span class="num">03</span>
+        <h2>Первая нормальная форма</h2>
+        <span class="layer">1НФ · атомарность</span>
+      </div>
+
+      <div class="def">
+        <span class="def-label">Теория · определение</span>
+        <p><b>Первая нормальная форма (1НФ).</b> Переменная отношения находится в 1НФ тогда и только тогда, когда в любом допустимом значении отношения каждый кортеж содержит только одно значение для каждого из атрибутов: все атрибуты атомарны, повторяющихся групп нет.</p>
+      </div>
+
+      <p class="purpose">Таблица начинается с ячеек. Первая форма — про то, что в каждой ячейке лежит ровно одно значение, а строки можно отличить друг от друга по ключу.</p>
+
+      <div class="rules">
+        <h3>Правило</h3>
+        <ul>
+          <li>В каждой ячейке — одно атомарное значение: один телефон, один адрес, один товар, отдельно ФИО менеджера и отдельно его телефон.</li>
+          <li>Нет повторяющихся групп столбцов (<code>product_1</code>, <code>product_2</code>, …) и списков через запятую или перенос строки внутри ячейки.</li>
+          <li>У таблицы есть первичный ключ, повторяющихся строк нет.</li>
+        </ul>
+      </div>
+
+      <div class="issue">
+        <b>Что не так в исходной таблице.</b>
+        <ul>
+          <li><code>client_phones</code> и <code>client_addresses</code>: в одной ячейке лежит список — два телефона или два адреса. К отдельному значению нельзя обратиться: найти, изменить или удалить один телефон, не разбирая строку, невозможно. То же с адресами.</li>
+          <li><code>items</code>: в одной ячейке — весь состав заказа. Нельзя нормально хранить несколько товаров, заменить один товар или посчитать количество и сумму по позиции, не разбирая текст ячейки.</li>
+          <li><code>manager</code>: ФИО и телефон через запятую — это два разных факта в одной ячейке; их нельзя обновлять по отдельности.</li>
+          <li><code>order_no</code> пока уникален, но это ключ строки Excel, а не позиции заказа: после разворачивания состава номер повторится в каждой позиции. Поэтому позиции нужен свой простой ключ <code>position_id</code>, а уникальность пары «заказ + товар» задаётся ограничением <code>UNIQUE (order_no, product_id)</code>.</li>
+        </ul>
+      </div>
+
+      <p class="purpose"><b>Как исправить.</b> Разворачиваем списки в строки и отдельные столбцы:</p>
+      <ol class="steps">
+        <li>Одна строка — одна позиция заказа. У каждой позиции свой простой первичный ключ <code>position_id</code>; пара <code>(order_no, product_id)</code> объявлена уникальной (<code>UNIQUE</code>), чтобы один товар не попал в заказ дважды.</li>
+        <li>Менеджера делим на <code>manager_id</code>, <code>manager_name</code>, <code>manager_phone</code>; клиенту даём <code>client_id</code>, товару — <code>product_id</code>.</li>
+        <li>Запись «1 шт. × 2 500 ₽» разносим на <code>product_price</code> и <code>quantity</code>.</li>
+        <li>Телефоны и адреса, которые были списками в ячейках, выносим в таблицу <code>client_contacts (client_contact_id, client_id, phone, address)</code>: у каждой строки простой первичный ключ <code>client_contact_id</code>, а тройка <code>(client_id, phone, address)</code> объявлена уникальной. Каждая пара «телефон — адрес» — отдельная строка.</li>
+      </ol>
+
+      <figure class="erd-pair">
+        <figcaption><b>ERD шага 1НФ</b> · было → стало</figcaption>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-bad">Было</span> · до шага 1НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 180" role="img" aria-label="ERD до шага 1НФ: таблица orders_raw" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-0nf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#8a97a1"/>
+                </marker>
+              </defs>
+              <rect class="ent-box is-bad" x="355" y="20" width="230" height="137" rx="10"/>
+              <text class="ent-name" x="367" y="40">orders_raw</text>
+              <text class="ent-key" x="367" y="59">PK</text>
+              <text class="ent-col" x="393" y="59">order_no</text>
+              <text class="ent-col" x="393" y="74">order_date</text>
+              <text class="ent-col" x="393" y="89">client</text>
+              <text class="ent-col" x="393" y="104">client_phones</text>
+              <text class="ent-col" x="393" y="119">client_addresses</text>
+              <text class="ent-col" x="393" y="134">items</text>
+              <text class="ent-col" x="393" y="149">manager</text>
+            </svg>
+          </div>
+        </div>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-good">Стало</span> · после шага 1НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 260" role="img" aria-label="ERD после шага 1НФ: таблицы order_positions и client_contacts" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-1nf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#8a97a1"/>
+                </marker>
+              </defs>
+              <rect class="ent-box is-new" x="110" y="20" width="230" height="212" rx="10"/>
+              <text class="ent-name" x="122" y="40">order_positions</text>
+              <text class="ent-key" x="122" y="59">PK</text>
+              <text class="ent-col" x="148" y="59">position_id</text>
+              <text class="ent-col" x="148" y="74">order_no</text>
+              <text class="ent-col" x="148" y="89">order_date</text>
+              <text class="ent-col" x="148" y="104">client_id</text>
+              <text class="ent-col" x="148" y="119">client_name</text>
+              <text class="ent-col" x="148" y="134">manager_id</text>
+              <text class="ent-col" x="148" y="149">manager_name</text>
+              <text class="ent-col" x="148" y="164">manager_phone</text>
+              <text class="ent-col" x="148" y="179">product_id</text>
+              <text class="ent-col" x="148" y="194">product_name</text>
+              <text class="ent-col" x="148" y="209">product_price</text>
+              <text class="ent-col" x="148" y="224">quantity</text>
+              <rect class="ent-box is-new" x="600" y="20" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="612" y="40">client_contacts</text>
+              <text class="ent-key" x="612" y="59">PK</text>
+              <text class="ent-col" x="638" y="59">client_contact_id</text>
+              <text class="ent-col" x="638" y="74">client_id</text>
+              <text class="ent-col" x="638" y="89">phone</text>
+              <text class="ent-col" x="638" y="104">address</text>
+            </svg>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица order_positions</b> — 1НФ, одна строка на позицию заказа</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>position_id</th><th>order_no</th><th>order_date</th><th>client_id</th><th>client_name</th><th>manager_id</th><th>manager_name</th><th>manager_phone</th><th>product_id</th><th>product_name</th><th>product_price</th><th>quantity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>1001</td><td>12.01.2026</td><td>C1</td><td>Иванов Иван</td><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td><td>P1</td><td>Клавиатура</td><td>2 500</td><td>1</td></tr>
+              <tr><td>2</td><td>1001</td><td>12.01.2026</td><td>C1</td><td>Иванов Иван</td><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td><td>P2</td><td>Мышь</td><td>800</td><td>2</td></tr>
+              <tr><td>3</td><td>1002</td><td>13.01.2026</td><td>C2</td><td>Сидорова Анна</td><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td><td>P3</td><td>Монитор</td><td>18 000</td><td>1</td></tr>
+              <tr><td>4</td><td>1003</td><td>14.01.2026</td><td>C1</td><td>Иванов Иван</td><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td><td>P2</td><td>Мышь</td><td>800</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица client_contacts</b> — 1НФ, пары «телефон — адрес»; C1 — Иванов Иван, C2 — Сидорова Анна</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>client_contact_id</th><th>client_id</th><th>phone</th><th>address</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>C1</td><td>+7 900 100-10-10</td><td>ул. Ленина, 1</td></tr>
+              <tr><td>2</td><td>C1</td><td>+7 900 100-10-10</td><td>ул. Мира, 5</td></tr>
+              <tr><td>3</td><td>C1</td><td>+7 900 100-10-11</td><td>ул. Ленина, 1</td></tr>
+              <tr><td>4</td><td>C1</td><td>+7 900 100-10-11</td><td>ул. Мира, 5</td></tr>
+              <tr><td>5</td><td>C2</td><td>+7 900 200-20-20</td><td>ул. Мира, 5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p class="note"><b>Почему в контактах четыре строки у клиента C1 (Иванов Иван).</b> У него два телефона — +7 900 100-10-10 и +7 900 100-10-11 — и два адреса — «ул. Ленина, 1» и «ул. Мира, 5». При механическом разворачивании списков получается каждая пара: 2 × 2 = 4 строки (строки 1–4 в таблице). На 1НФ это законно: значения атомарны, тройка <code>(client_id, phone, address)</code> уникальна, а первичный ключ простой — <code>client_contact_id</code>. То, что у таблицы есть ещё одна проблема, мы увидим на шаге 4НФ — и тогда разделим её на две.</p>
+
+      <figure class="code">
+        <figcaption><span class="lang">SQL</span> · таблицы после шага 1НФ</figcaption>
+        <pre><code><span class="kw">CREATE TABLE</span> order_positions (
+    position_id   <span class="ty">INTEGER</span>       <span class="kw">NOT NULL</span>,
+    order_no      <span class="ty">INTEGER</span>       <span class="kw">NOT NULL</span>,
+    order_date    <span class="ty">DATE</span>          <span class="kw">NOT NULL</span>,
+    client_id     <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    client_name   <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    manager_id    <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    manager_name  <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    manager_phone <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    product_id    <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    product_name  <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    product_price <span class="ty">NUMERIC</span>(12, 2) <span class="kw">NOT NULL</span>,
+    quantity      <span class="ty">INTEGER</span>       <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (position_id),
+    <span class="kw">UNIQUE</span> (order_no, product_id)
+);
+
+<span class="kw">CREATE TABLE</span> client_contacts (
+    client_contact_id <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    client_id         <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    phone             <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    address           <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (client_contact_id),
+    <span class="kw">UNIQUE</span> (client_id, phone, address)
+);</code></pre>
+      </figure>
+
+      <p class="check"><b>Как проверить.</b> Посмотрите на ячейку: если в ней можно перечислить значения через запятую или перенос строки — это ещё не 1НФ. В таблице не должно быть столбцов-близнецов вроде <code>product_1</code> и <code>product_2</code>.</p>
+    </section>
+
+    <!-- ============ 04 2NF ============ -->
+    <section class="obj" id="nf2">
+      <div class="obj-head">
+        <span class="num">04</span>
+        <h2>Вторая нормальная форма</h2>
+        <span class="layer">2НФ · полная функциональная зависимость от ключа</span>
+      </div>
+
+      <div class="def">
+        <span class="def-label">Теория · определение</span>
+        <p><b>Вторая нормальная форма (2НФ).</b> Переменная отношения находится в 2НФ тогда и только тогда, когда она находится в 1НФ и каждый неключевой атрибут функционально полно зависит от каждого ключа-кандидата (потенциального ключа).</p>
+      </div>
+
+      <p class="purpose">Вторая форма — про зависимость от части ключа. Она говорит: неключевой столбец не имеет права зависеть от части ключа-кандидата, только от всего ключа целиком. Если у таблицы только один простой первичный ключ, 2НФ выполняется сама собой — но если есть естественный составной ключ, проверять нужно по нему.</p>
+
+      <div class="rules">
+        <h3>Правило</h3>
+        <ul>
+          <li>Таблица уже в 1НФ.</li>
+          <li>Каждый неключевой столбец находится в полной функциональной зависимости от всего ключа-кандидата, а не от его части.</li>
+          <li>Если у таблицы нет составного ключа-кандидата (только один простой ключ), проверять нечего: части у ключа нет, и 2НФ выполняется сама собой.</li>
+        </ul>
+      </div>
+
+      <div class="issue">
+        <b>Что не так в таблице order_positions.</b>
+        <ul>
+          <li>В одной строке смешаны факты о заказе, товаре и позиции заказа. Из-за этого чужие данные дублируются в каждой позиции: например, дата заказа 1001 записана дважды — в строках с Клавиатурой и Мышью.</li>
+          <li>Всё, что относится к заказу — <code>order_date</code>, <code>client_id</code>, <code>client_name</code>, <code>manager_id</code>, <code>manager_name</code>, <code>manager_phone</code>, — зависит только от <code>order_no</code>, то есть от части естественного ключа <code>(order_no, product_id)</code>. Поменялась дата заказа — править надо все его строки.</li>
+          <li>Всё, что относится к товару — <code>product_name</code>, <code>product_price</code>, — зависит только от <code>product_id</code>. Цена мыши (P2, 800 ₽) записана и в строке заказа 1001, и в строке заказа 1003. Изменилась цена — правь все строки с этим товаром, иначе одна мышь будет стоить в разных заказах по-разному.</li>
+          <li>От всей пары «заказ + товар» зависит только количество (<code>quantity</code>). Значит, заказ, товар и позиция заказа должны храниться в разных таблицах.</li>
+        </ul>
+      </div>
+
+      <p class="purpose">Восемь из девяти неключевых столбцов зависят только от части естественного ключа — это и есть нарушение 2НФ. Поэтому одна и та же дата заказа и цена товара оказываются записаны в нескольких строках.</p>
+
+      <p class="purpose"><b>Как исправить.</b> Выносим в отдельные таблицы то, что зависит от части ключа:</p>
+      <ol class="steps">
+        <li><code>orders(order_no, order_date, client_id, client_name, manager_id, manager_name, manager_phone)</code> — простой первичный ключ <code>order_no</code>.</li>
+        <li><code>products(product_id, product_name, product_price)</code> — простой первичный ключ <code>product_id</code>.</li>
+        <li><code>order_items(order_item_id, order_no, product_id, quantity)</code> — простой первичный ключ <code>order_item_id</code>; пара <code>(order_no, product_id)</code> остаётся уникальной (<code>UNIQUE</code>).</li>
+        <li><code>client_contacts</code> не меняется.</li>
+      </ol>
+
+      <figure class="erd-pair">
+        <figcaption><b>ERD шага 2НФ</b> · было → стало</figcaption>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-bad">Было</span> · до шага 2НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 260" role="img" aria-label="ERD до шага 2НФ: order_positions и client_contacts" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-2nf-before" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#8a97a1"/>
+                </marker>
+              </defs>
+              <rect class="ent-box is-bad" x="110" y="20" width="230" height="212" rx="10"/>
+              <text class="ent-name" x="122" y="40">order_positions</text>
+              <text class="ent-key" x="122" y="59">PK</text>
+              <text class="ent-col" x="148" y="59">position_id</text>
+              <text class="ent-col" x="148" y="74">order_no</text>
+              <text class="ent-col" x="148" y="89">order_date</text>
+              <text class="ent-col" x="148" y="104">client_id</text>
+              <text class="ent-col" x="148" y="119">client_name</text>
+              <text class="ent-col" x="148" y="134">manager_id</text>
+              <text class="ent-col" x="148" y="149">manager_name</text>
+              <text class="ent-col" x="148" y="164">manager_phone</text>
+              <text class="ent-col" x="148" y="179">product_id</text>
+              <text class="ent-col" x="148" y="194">product_name</text>
+              <text class="ent-col" x="148" y="209">product_price</text>
+              <text class="ent-col" x="148" y="224">quantity</text>
+              <rect class="ent-box" x="600" y="20" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="612" y="40">client_contacts</text>
+              <text class="ent-key" x="612" y="59">PK</text>
+              <text class="ent-col" x="638" y="59">client_contact_id</text>
+              <text class="ent-col" x="638" y="74">client_id</text>
+              <text class="ent-col" x="638" y="89">phone</text>
+              <text class="ent-col" x="638" y="104">address</text>
+            </svg>
+          </div>
+        </div>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-good">Стало</span> · после шага 2НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 350" role="img" aria-label="ERD после шага 2НФ: orders, products, order_items и client_contacts" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="one-2nf" viewBox="0 0 12 20" refX="0" refY="10" markerWidth="12" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 2 V 18" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+                <marker id="many-2nf" viewBox="0 0 16 20" refX="16" refY="10" markerWidth="16" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 10 L 16 3 M 2 10 L 16 10 M 2 10 L 16 17" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+              </defs>
+              <path class="rel" d="M 292 58 H 617" marker-start="url(#one-2nf)" marker-end="url(#many-2nf)"/>
+              <path class="rel" d="M 735 230 V 115" marker-start="url(#one-2nf)" marker-end="url(#many-2nf)"/>
+              <rect class="ent-box is-new" x="60" y="20" width="230" height="137" rx="10"/>
+              <text class="ent-name" x="72" y="40">orders</text>
+              <text class="ent-key" x="72" y="59">PK</text>
+              <text class="ent-col" x="98" y="59">order_no</text>
+              <text class="ent-col" x="98" y="74">order_date</text>
+              <text class="ent-col" x="98" y="89">client_id</text>
+              <text class="ent-col" x="98" y="104">client_name</text>
+              <text class="ent-col" x="98" y="119">manager_id</text>
+              <text class="ent-col" x="98" y="134">manager_name</text>
+              <text class="ent-col" x="98" y="149">manager_phone</text>
+              <rect class="ent-box is-new" x="620" y="20" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="632" y="40">order_items</text>
+              <text class="ent-key" x="632" y="59">PK</text>
+              <text class="ent-col" x="658" y="59">order_item_id</text>
+              <text class="ent-fk" x="632" y="74">FK</text>
+              <text class="ent-col" x="658" y="74">order_no</text>
+              <text class="ent-fk" x="632" y="89">FK</text>
+              <text class="ent-col" x="658" y="89">product_id</text>
+              <text class="ent-col" x="658" y="104">quantity</text>
+              <rect class="ent-box" x="60" y="230" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="72" y="250">client_contacts</text>
+              <text class="ent-key" x="72" y="269">PK</text>
+              <text class="ent-col" x="98" y="269">client_contact_id</text>
+              <text class="ent-col" x="98" y="284">client_id</text>
+              <text class="ent-col" x="98" y="299">phone</text>
+              <text class="ent-col" x="98" y="314">address</text>
+              <rect class="ent-box is-new" x="620" y="230" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="632" y="250">products</text>
+              <text class="ent-key" x="632" y="269">PK</text>
+              <text class="ent-col" x="658" y="269">product_id</text>
+              <text class="ent-col" x="658" y="284">product_name</text>
+              <text class="ent-col" x="658" y="299">product_price</text>
+            </svg>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица orders</b> — 2НФ, данные одного заказа в одной строке</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>order_no</th><th>order_date</th><th>client_id</th><th>client_name</th><th>manager_id</th><th>manager_name</th><th>manager_phone</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1001</td><td>12.01.2026</td><td>C1</td><td>Иванов Иван</td><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td></tr>
+              <tr><td>1002</td><td>13.01.2026</td><td>C2</td><td>Сидорова Анна</td><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td></tr>
+              <tr><td>1003</td><td>14.01.2026</td><td>C1</td><td>Иванов Иван</td><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица products</b> — 2НФ, справочник товаров</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>product_id</th><th>product_name</th><th>product_price</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>P1</td><td>Клавиатура</td><td>2 500</td></tr>
+              <tr><td>P2</td><td>Мышь</td><td>800</td></tr>
+              <tr><td>P3</td><td>Монитор</td><td>18 000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица order_items</b> — 2НФ, состав заказа</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>order_item_id</th><th>order_no</th><th>product_id</th><th>quantity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>1001</td><td>P1</td><td>1</td></tr>
+              <tr><td>2</td><td>1001</td><td>P2</td><td>2</td></tr>
+              <tr><td>3</td><td>1002</td><td>P3</td><td>1</td></tr>
+              <tr><td>4</td><td>1003</td><td>P2</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span class="lang">SQL</span> · таблицы после шага 2НФ</figcaption>
+        <pre><code><span class="kw">CREATE TABLE</span> orders (
+    order_no      <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    order_date    <span class="ty">DATE</span>    <span class="kw">NOT NULL</span>,
+    client_id     <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    client_name   <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    manager_id    <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    manager_name  <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    manager_phone <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (order_no)
+);
+
+<span class="kw">CREATE TABLE</span> products (
+    product_id    <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    product_name  <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    product_price <span class="ty">NUMERIC</span>(12, 2) <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (product_id)
+);
+
+<span class="kw">CREATE TABLE</span> order_items (
+    order_item_id <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    order_no      <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    product_id    <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    quantity      <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (order_item_id),
+    <span class="kw">UNIQUE</span> (order_no, product_id),
+    <span class="kw">FOREIGN KEY</span> (order_no) <span class="kw">REFERENCES</span> orders (order_no),
+    <span class="kw">FOREIGN KEY</span> (product_id) <span class="kw">REFERENCES</span> products (product_id)
+);</code></pre>
+      </figure>
+
+      <p class="check"><b>Как проверить.</b> Найдите у таблицы ключ-кандидат: первичный ключ или уникальный набор столбцов (<code>UNIQUE</code>). Для каждого неключевого столбца спросите: хватает ли части этого ключа, чтобы назвать столбец? Если да — 2НФ нарушена. Если у таблицы только один простой ключ, вопрос не возникает.</p>
+    </section>
+
+    <!-- ============ 05 3NF ============ -->
+    <section class="obj" id="nf3">
+      <div class="obj-head">
+        <span class="num">05</span>
+        <h2>Третья нормальная форма</h2>
+        <span class="layer">3НФ · без транзитивных зависимостей</span>
+      </div>
+
+      <div class="def">
+        <span class="def-label">Теория · определение</span>
+        <p><b>Третья нормальная форма (3НФ).</b> Переменная отношения находится в 3НФ тогда и только тогда, когда она находится во 2НФ и каждый неключевой атрибут нетранзитивно зависит от каждого ключа-кандидата. Эквивалентная формулировка: для каждой нетривиальной функциональной зависимости <code>X → A</code> либо <code>X</code> — суперключ, либо <code>A</code> входит в некоторый ключ-кандидат.</p>
+      </div>
+
+      <p class="purpose">Третья форма добивает то, что осталось от зависимостей: убирает цепочки «ключ → неключевой столбец → ещё один неключевой столбец».</p>
+
+      <div class="rules">
+        <h3>Правило</h3>
+        <ul>
+          <li>Таблица уже во 2НФ.</li>
+          <li>Неключевой столбец зависит только от первичного ключа и ни от какого другого неключевого столбца.</li>
+          <li>Цепочка <code>A → B → C</code>, где <code>A</code> — ключ, а <code>B</code> и <code>C</code> — неключевые столбцы, — нарушение.</li>
+        </ul>
+      </div>
+
+      <div class="issue">
+        <b>Что не так в таблице orders.</b>
+        <ul>
+          <li>В <code>orders</code> хранятся не только факты о заказе, но и данные клиента и менеджера. Они зависят от ключа заказа не напрямую, а через другие неключевые столбцы: <code>order_no → client_id → client_name</code>, <code>order_no → client_id → manager_id</code>, <code>order_no → manager_id → manager_name, manager_phone</code>. Это транзитивные зависимости — нарушение 3НФ.</li>
+          <li>Из-за этого одни и те же данные дублируются в нескольких строках: имя клиента C1 (Иванов Иван) записано и в заказе 1001, и в заказе 1003; имя и телефон менеджера M1 (Петров Пётр, +7 900 300-30-30) — во всех трёх строках <code>orders</code>.</li>
+          <li>Чем это плохо: клиент C1 сменил имя — править надо обе строки его заказов; менеджер M1 сменил телефон — править все три строки и все будущие заказы. Забыли одну строку — в таблице два разных телефона одного менеджера, и непонятно, какой правильный.</li>
+          <li>Имя клиента и данные менеджера зависят от <code>client_id</code> и <code>manager_id</code> — и это нормально, но им место в таблицах <code>clients</code> и <code>managers</code>, а не в <code>orders</code>. В <code>orders</code> должны остаться только факты о заказе: <code>order_no</code>, <code>order_date</code> и ссылка <code>client_id</code>.</li>
+        </ul>
+      </div>
+
+      <p class="purpose"><b>Тонкость.</b> Имя клиента действительно определяется кодом клиента, а имя и телефон — кодом менеджера: это нормальные функциональные зависимости. Но хранить их надо там, где живёт сам клиент и сам менеджер, — в <code>clients</code> и <code>managers</code>. В таблице <code>orders</code> они создают цепочку от ключа заказа через чужой ключ и дублируют одни и те же данные в нескольких строках. Формально имя клиента по номеру заказа тоже определяется, но не напрямую, а через <code>client_id</code>; именно такую непрямую зависимость в таблице заказа и запрещает 3НФ.</p>
+
+      <p class="purpose"><b>Как исправить.</b> Выносим клиентов и менеджеров в свои таблицы:</p>
+      <ol class="steps">
+        <li><code>clients(client_id, client_name, manager_id)</code> — первичный ключ <code>client_id</code>.</li>
+        <li><code>managers(manager_id, manager_name, manager_phone)</code> — первичный ключ <code>manager_id</code>.</li>
+        <li><code>orders(order_no, order_date, client_id)</code> — первичный ключ <code>order_no</code>.</li>
+      </ol>
+
+      <figure class="erd-pair">
+        <figcaption><b>ERD шага 3НФ</b> · было → стало</figcaption>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-bad">Было</span> · до шага 3НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 350" role="img" aria-label="ERD до шага 3НФ: managers нет, orders содержит данные клиента и менеджера" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="one-3nf-before" viewBox="0 0 12 20" refX="0" refY="10" markerWidth="12" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 2 V 18" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+                <marker id="many-3nf-before" viewBox="0 0 16 20" refX="16" refY="10" markerWidth="16" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 10 L 16 3 M 2 10 L 16 10 M 2 10 L 16 17" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+              </defs>
+              <path class="rel" d="M 292 58 H 617" marker-start="url(#one-3nf-before)" marker-end="url(#many-3nf-before)"/>
+              <path class="rel" d="M 735 230 V 115" marker-start="url(#one-3nf-before)" marker-end="url(#many-3nf-before)"/>
+              <rect class="ent-box is-bad" x="60" y="20" width="230" height="137" rx="10"/>
+              <text class="ent-name" x="72" y="40">orders</text>
+              <text class="ent-key" x="72" y="59">PK</text>
+              <text class="ent-col" x="98" y="59">order_no</text>
+              <text class="ent-col" x="98" y="74">order_date</text>
+              <text class="ent-col" x="98" y="89">client_id</text>
+              <text class="ent-col" x="98" y="104">client_name</text>
+              <text class="ent-col" x="98" y="119">manager_id</text>
+              <text class="ent-col" x="98" y="134">manager_name</text>
+              <text class="ent-col" x="98" y="149">manager_phone</text>
+              <rect class="ent-box" x="620" y="20" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="632" y="40">order_items</text>
+              <text class="ent-key" x="632" y="59">PK</text>
+              <text class="ent-col" x="658" y="59">order_item_id</text>
+              <text class="ent-fk" x="632" y="74">FK</text>
+              <text class="ent-col" x="658" y="74">order_no</text>
+              <text class="ent-fk" x="632" y="89">FK</text>
+              <text class="ent-col" x="658" y="89">product_id</text>
+              <text class="ent-col" x="658" y="104">quantity</text>
+              <rect class="ent-box" x="60" y="230" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="72" y="250">client_contacts</text>
+              <text class="ent-key" x="72" y="269">PK</text>
+              <text class="ent-col" x="98" y="269">client_contact_id</text>
+              <text class="ent-col" x="98" y="284">client_id</text>
+              <text class="ent-col" x="98" y="299">phone</text>
+              <text class="ent-col" x="98" y="314">address</text>
+              <rect class="ent-box" x="620" y="230" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="632" y="250">products</text>
+              <text class="ent-key" x="632" y="269">PK</text>
+              <text class="ent-col" x="658" y="269">product_id</text>
+              <text class="ent-col" x="658" y="284">product_name</text>
+              <text class="ent-col" x="658" y="299">product_price</text>
+            </svg>
+          </div>
+        </div>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-good">Стало</span> · после шага 3НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 270" role="img" aria-label="ERD после шага 3НФ: managers, clients, orders, order_items, products и client_contacts" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="one-3nf" viewBox="0 0 12 20" refX="0" refY="10" markerWidth="12" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 2 V 18" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+                <marker id="many-3nf" viewBox="0 0 16 20" refX="16" refY="10" markerWidth="16" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 10 L 16 3 M 2 10 L 16 10 M 2 10 L 16 17" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+              </defs>
+              <path class="rel" d="M 272 58 H 352" marker-start="url(#one-3nf)" marker-end="url(#many-3nf)"/>
+              <path class="rel" d="M 587 58 H 667" marker-start="url(#one-3nf)" marker-end="url(#many-3nf)"/>
+              <path class="rel" d="M 785 99 V 147" marker-start="url(#one-3nf)" marker-end="url(#many-3nf)"/>
+              <path class="rel" d="M 587 188 H 667" marker-start="url(#one-3nf)" marker-end="url(#many-3nf)"/>
+              <rect class="ent-box is-new" x="40" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="52" y="40">managers</text>
+              <text class="ent-key" x="52" y="59">PK</text>
+              <text class="ent-col" x="78" y="59">manager_id</text>
+              <text class="ent-col" x="78" y="74">manager_name</text>
+              <text class="ent-col" x="78" y="89">manager_phone</text>
+              <rect class="ent-box is-new" x="355" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="367" y="40">clients</text>
+              <text class="ent-key" x="367" y="59">PK</text>
+              <text class="ent-col" x="393" y="59">client_id</text>
+              <text class="ent-col" x="393" y="74">client_name</text>
+              <text class="ent-fk" x="367" y="89">FK</text>
+              <text class="ent-col" x="393" y="89">manager_id</text>
+              <rect class="ent-box is-new" x="670" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="682" y="40">orders</text>
+              <text class="ent-key" x="682" y="59">PK</text>
+              <text class="ent-col" x="708" y="59">order_no</text>
+              <text class="ent-col" x="708" y="74">order_date</text>
+              <text class="ent-fk" x="682" y="89">FK</text>
+              <text class="ent-col" x="708" y="89">client_id</text>
+              <rect class="ent-box" x="40" y="150" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="52" y="170">client_contacts</text>
+              <text class="ent-key" x="52" y="189">PK</text>
+              <text class="ent-col" x="78" y="189">client_contact_id</text>
+              <text class="ent-col" x="78" y="204">client_id</text>
+              <text class="ent-col" x="78" y="219">phone</text>
+              <text class="ent-col" x="78" y="234">address</text>
+              <rect class="ent-box" x="355" y="150" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="367" y="170">products</text>
+              <text class="ent-key" x="367" y="189">PK</text>
+              <text class="ent-col" x="393" y="189">product_id</text>
+              <text class="ent-col" x="393" y="204">product_name</text>
+              <text class="ent-col" x="393" y="219">product_price</text>
+              <rect class="ent-box" x="670" y="150" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="682" y="170">order_items</text>
+              <text class="ent-key" x="682" y="189">PK</text>
+              <text class="ent-col" x="708" y="189">order_item_id</text>
+              <text class="ent-fk" x="682" y="204">FK</text>
+              <text class="ent-col" x="708" y="204">order_no</text>
+              <text class="ent-fk" x="682" y="219">FK</text>
+              <text class="ent-col" x="708" y="219">product_id</text>
+              <text class="ent-col" x="708" y="234">quantity</text>
+            </svg>
+          </div>
+        </div>
+      </figure>
+
+      <p class="note"><b>Почему менеджер ушёл в clients, а не остался в orders.</b> В нашем примере менеджер закреплён за клиентом. Если бы менеджер относился к заказу, <code>manager_id</code> остался бы в <code>orders</code>, а в <code>managers</code> вынеслись бы только его имя и телефон.</p>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица clients</b> — 3НФ, клиенты и их персональные менеджеры</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>client_id</th><th>client_name</th><th>manager_id</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>C1</td><td>Иванов Иван</td><td>M1</td></tr>
+              <tr><td>C2</td><td>Сидорова Анна</td><td>M1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица managers</b> — 3НФ, справочник менеджеров</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>manager_id</th><th>manager_name</th><th>manager_phone</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>M1</td><td>Петров Пётр</td><td>+7 900 300-30-30</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица orders</b> — 3НФ, в заказе остаётся только своё</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>order_no</th><th>order_date</th><th>client_id</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1001</td><td>12.01.2026</td><td>C1</td></tr>
+              <tr><td>1002</td><td>13.01.2026</td><td>C2</td></tr>
+              <tr><td>1003</td><td>14.01.2026</td><td>C1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span class="lang">SQL</span> · таблицы после шага 3НФ</figcaption>
+        <pre><code><span class="kw">CREATE TABLE</span> managers (
+    manager_id    <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    manager_name  <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    manager_phone <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (manager_id)
+);
+
+<span class="kw">CREATE TABLE</span> clients (
+    client_id   <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    client_name <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    manager_id  <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (client_id),
+    <span class="kw">FOREIGN KEY</span> (manager_id) <span class="kw">REFERENCES</span> managers (manager_id)
+);
+
+<span class="kw">CREATE TABLE</span> orders (
+    order_no   <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    order_date <span class="ty">DATE</span>    <span class="kw">NOT NULL</span>,
+    client_id  <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (order_no),
+    <span class="kw">FOREIGN KEY</span> (client_id) <span class="kw">REFERENCES</span> clients (client_id)
+);</code></pre>
+      </figure>
+
+      <p class="check"><b>Как проверить.</b> Найдите в таблице цепочку <code>A → B → C</code>, где <code>A</code> — ключ, а <code>B</code> — неключевой столбец. Нашли — выносите <code>B</code> и всё, что от него зависит, в отдельную таблицу.</p>
+    </section>
+
+    <!-- ============ 06 4NF ============ -->
+    <section class="obj" id="nf4">
+      <div class="obj-head">
+        <span class="num">06</span>
+        <h2>Четвёртая нормальная форма</h2>
+        <span class="layer">4НФ · без независимых списков</span>
+      </div>
+
+      <div class="def">
+        <span class="def-label">Теория · определение</span>
+        <p><b>Нормальная форма Бойса — Кодда (BCNF).</b> Переменная отношения находится в BCNF тогда и только тогда, когда каждая её нетривиальная функциональная зависимость <code>X → A</code> имеет в качестве определителя суперключ: <code>X</code> — суперключ. BCNF — более строгий вариант 3НФ: допустимы только зависимости, у которых слева суперключ.</p>
+        <p><b>Четвёртая нормальная форма (4НФ).</b> Переменная отношения находится в 4НФ тогда и только тогда, когда она находится в нормальной форме Бойса — Кодда (BCNF) и для каждой нетривиальной многозначной зависимости <code>X →→ Y</code> её определитель <code>X</code> является суперключом.</p>
+      </div>
+
+      <p class="purpose">Три формы работали со значениями в одной строке. Четвёртая замечает то, что в строке не видно: у одной записи может быть сразу два независимых списка.</p>
+
+      <div class="rules">
+        <h3>Правило</h3>
+        <ul>
+          <li>Таблица уже в 3НФ (формально 4НФ строится на BCNF — см. врезку ниже).</li>
+          <li>У одного ключа не должно быть двух независимых многозначных зависимостей: «несколько телефонов» и «несколько адресов» — это два разных списка, а не один общий.</li>
+          <li>Если у ключа есть два независимых списка, они переносятся в две отдельные таблицы.</li>
+        </ul>
+      </div>
+
+      <p class="purpose">Смотрим на таблицу <code>client_contacts</code> из шага 1НФ.</p>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица client_contacts</b> — 3НФ, но ещё не 4НФ; C1 — Иванов Иван, C2 — Сидорова Анна</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>client_contact_id</th><th>client_id</th><th>phone</th><th>address</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>C1</td><td>+7 900 100-10-10</td><td>ул. Ленина, 1</td></tr>
+              <tr><td>2</td><td>C1</td><td>+7 900 100-10-10</td><td>ул. Мира, 5</td></tr>
+              <tr><td>3</td><td>C1</td><td>+7 900 100-10-11</td><td>ул. Ленина, 1</td></tr>
+              <tr><td>4</td><td>C1</td><td>+7 900 100-10-11</td><td>ул. Мира, 5</td></tr>
+              <tr><td>5</td><td>C2</td><td>+7 900 200-20-20</td><td>ул. Мира, 5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <div class="issue">
+        <b>Что не так в таблице client_contacts.</b>
+        <ul>
+          <li>У клиента C1 (Иванов Иван, строки 1–4) два телефона — +7 900 100-10-10 и +7 900 100-10-11 — и два адреса — «ул. Ленина, 1» и «ул. Мира, 5». Таблица хранит все четыре комбинации: (C1, +7 900 100-10-10, ул. Ленина, 1), (C1, +7 900 100-10-10, ул. Мира, 5), (C1, +7 900 100-10-11, ул. Ленина, 1), (C1, +7 900 100-10-11, ул. Мира, 5).</li>
+          <li>Нарушения 1НФ–3НФ здесь нет: значения атомарны, ключ простой (<code>client_contact_id</code>), естественный ключ — <code>(client_id, phone, address)</code>; таблица проходит 2НФ и 3НФ (и BCNF).</li>
+          <li>Проблема в другом: телефон и адрес — два независимых списка, которые не связаны между собой. Одна таблица заставляет их перемножаться, и от этого появляются лишние строки и аномалии.</li>
+          <li>Чем это плохо: добавили клиенту C1 третий телефон — нужно вставить по строке на каждый его адрес (две строки вместо одной); исправили номер — правим все строки с ним; удалили последний адрес — вместе с ним пропали и строки с телефонами; клиента с адресом, но без телефона, не сохранить без пустого <code>phone</code>.</li>
+          <li>Поэтому телефоны и адреса должны храниться в двух разных таблицах: <code>client_phones</code> и <code>client_addresses</code>.</li>
+        </ul>
+      </div>
+
+      <p class="note"><b>Строгая формулировка.</b> Естественный ключ таблицы — тройка <code>(client_id, phone, address)</code>; вместе с простым <code>client_contact_id</code> он определяет строку. По смыслу здесь две многозначные зависимости: <code>client_id →→ phone</code> и <code>client_id →→ address</code>. Правило 4НФ: для каждой нетривиальной многозначной зависимости её определитель (то, что слева) должен быть суперключом. <code>client_id</code> ключом не является — значит, таблица нарушает 4НФ.</p>
+      <p class="note"><b>Зачем тут упомянута BCNF.</b> Определение 4НФ строится поверх BCNF. В большинстве таблиц обычного приложения 3НФ уже совпадает с BCNF; расхождение — редкий случай с пересекающимися ключами. В нашем примере <code>client_contacts</code> в BCNF находится, поэтому остаётся ровно проблема с многозначной зависимостью. Отдельно BCNF мы не разбираем: для практики достаточно 3НФ и 4НФ.</p>
+
+      <p class="purpose"><b>Как исправить.</b> Разделяем таблицу на две — по одной на каждый независимый список:</p>
+      <ol class="steps">
+        <li><code>client_phones(client_phone_id, client_id, phone)</code> — простой первичный ключ <code>client_phone_id</code>; пара <code>(client_id, phone)</code> объявлена уникальной (<code>UNIQUE</code>).</li>
+        <li><code>client_addresses(client_address_id, client_id, address)</code> — простой первичный ключ <code>client_address_id</code>; пара <code>(client_id, address)</code> объявлена уникальной (<code>UNIQUE</code>).</li>
+      </ol>
+
+      <figure class="erd-pair">
+        <figcaption><b>ERD шага 4НФ</b> · было → стало</figcaption>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-bad">Было</span> · до шага 4НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 270" role="img" aria-label="ERD до шага 4НФ: таблица client_contacts хранит телефоны и адреса вместе" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="one-4nf-before" viewBox="0 0 12 20" refX="0" refY="10" markerWidth="12" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 2 V 18" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+                <marker id="many-4nf-before" viewBox="0 0 16 20" refX="16" refY="10" markerWidth="16" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 10 L 16 3 M 2 10 L 16 10 M 2 10 L 16 17" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+              </defs>
+              <path class="rel" d="M 272 58 H 352" marker-start="url(#one-4nf-before)" marker-end="url(#many-4nf-before)"/>
+              <path class="rel" d="M 587 58 H 667" marker-start="url(#one-4nf-before)" marker-end="url(#many-4nf-before)"/>
+              <path class="rel" d="M 785 99 V 147" marker-start="url(#one-4nf-before)" marker-end="url(#many-4nf-before)"/>
+              <path class="rel" d="M 587 188 H 667" marker-start="url(#one-4nf-before)" marker-end="url(#many-4nf-before)"/>
+              <rect class="ent-box" x="40" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="52" y="40">managers</text>
+              <text class="ent-key" x="52" y="59">PK</text>
+              <text class="ent-col" x="78" y="59">manager_id</text>
+              <text class="ent-col" x="78" y="74">manager_name</text>
+              <text class="ent-col" x="78" y="89">manager_phone</text>
+              <rect class="ent-box" x="355" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="367" y="40">clients</text>
+              <text class="ent-key" x="367" y="59">PK</text>
+              <text class="ent-col" x="393" y="59">client_id</text>
+              <text class="ent-col" x="393" y="74">client_name</text>
+              <text class="ent-fk" x="367" y="89">FK</text>
+              <text class="ent-col" x="393" y="89">manager_id</text>
+              <rect class="ent-box" x="670" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="682" y="40">orders</text>
+              <text class="ent-key" x="682" y="59">PK</text>
+              <text class="ent-col" x="708" y="59">order_no</text>
+              <text class="ent-col" x="708" y="74">order_date</text>
+              <text class="ent-fk" x="682" y="89">FK</text>
+              <text class="ent-col" x="708" y="89">client_id</text>
+              <rect class="ent-box is-bad" x="40" y="150" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="52" y="170">client_contacts</text>
+              <text class="ent-key" x="52" y="189">PK</text>
+              <text class="ent-col" x="78" y="189">client_contact_id</text>
+              <text class="ent-col" x="78" y="204">client_id</text>
+              <text class="ent-col" x="78" y="219">phone</text>
+              <text class="ent-col" x="78" y="234">address</text>
+              <rect class="ent-box" x="355" y="150" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="367" y="170">products</text>
+              <text class="ent-key" x="367" y="189">PK</text>
+              <text class="ent-col" x="393" y="189">product_id</text>
+              <text class="ent-col" x="393" y="204">product_name</text>
+              <text class="ent-col" x="393" y="219">product_price</text>
+              <rect class="ent-box" x="670" y="150" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="682" y="170">order_items</text>
+              <text class="ent-key" x="682" y="189">PK</text>
+              <text class="ent-col" x="708" y="189">order_item_id</text>
+              <text class="ent-fk" x="682" y="204">FK</text>
+              <text class="ent-col" x="708" y="204">order_no</text>
+              <text class="ent-fk" x="682" y="219">FK</text>
+              <text class="ent-col" x="708" y="219">product_id</text>
+              <text class="ent-col" x="708" y="234">quantity</text>
+            </svg>
+          </div>
+        </div>
+        <div class="erd">
+          <p class="erd-label"><span class="tag-good">Стало</span> · после шага 4НФ</p>
+          <div class="erd-scroll">
+            <svg viewBox="0 0 940 390" role="img" aria-label="ERD после шага 4НФ: client_phones и client_addresses вместо client_contacts" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="one-4nf" viewBox="0 0 12 20" refX="0" refY="10" markerWidth="12" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 2 V 18" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+                <marker id="many-4nf" viewBox="0 0 16 20" refX="16" refY="10" markerWidth="16" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M 2 10 L 16 3 M 2 10 L 16 10 M 2 10 L 16 17" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+                </marker>
+              </defs>
+              <path class="rel" d="M 272 58 H 352" marker-start="url(#one-4nf)" marker-end="url(#many-4nf)"/>
+              <path class="rel" d="M 587 58 H 667" marker-start="url(#one-4nf)" marker-end="url(#many-4nf)"/>
+              <path class="rel" d="M 785 99 V 147" marker-start="url(#one-4nf)" marker-end="url(#many-4nf)"/>
+              <path class="rel" d="M 390 99 C 390 128, 155 120, 155 147" marker-start="url(#one-4nf)" marker-end="url(#many-4nf)"/>
+              <path class="rel" d="M 470 99 V 147" marker-start="url(#one-4nf)" marker-end="url(#many-4nf)"/>
+              <path class="rel" d="M 785 280 V 245" marker-start="url(#one-4nf)" marker-end="url(#many-4nf)"/>
+              <rect class="ent-box" x="40" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="52" y="40">managers</text>
+              <text class="ent-key" x="52" y="59">PK</text>
+              <text class="ent-col" x="78" y="59">manager_id</text>
+              <text class="ent-col" x="78" y="74">manager_name</text>
+              <text class="ent-col" x="78" y="89">manager_phone</text>
+              <rect class="ent-box" x="355" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="367" y="40">clients</text>
+              <text class="ent-key" x="367" y="59">PK</text>
+              <text class="ent-col" x="393" y="59">client_id</text>
+              <text class="ent-col" x="393" y="74">client_name</text>
+              <text class="ent-fk" x="367" y="89">FK</text>
+              <text class="ent-col" x="393" y="89">manager_id</text>
+              <rect class="ent-box" x="670" y="20" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="682" y="40">orders</text>
+              <text class="ent-key" x="682" y="59">PK</text>
+              <text class="ent-col" x="708" y="59">order_no</text>
+              <text class="ent-col" x="708" y="74">order_date</text>
+              <text class="ent-fk" x="682" y="89">FK</text>
+              <text class="ent-col" x="708" y="89">client_id</text>
+              <rect class="ent-box is-new" x="40" y="150" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="52" y="170">client_phones</text>
+              <text class="ent-key" x="52" y="189">PK</text>
+              <text class="ent-col" x="78" y="189">client_phone_id</text>
+              <text class="ent-fk" x="52" y="204">FK</text>
+              <text class="ent-col" x="78" y="204">client_id</text>
+              <text class="ent-col" x="78" y="219">phone</text>
+              <rect class="ent-box is-new" x="355" y="150" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="367" y="170">client_addresses</text>
+              <text class="ent-key" x="367" y="189">PK</text>
+              <text class="ent-col" x="393" y="189">client_address_id</text>
+              <text class="ent-fk" x="367" y="204">FK</text>
+              <text class="ent-col" x="393" y="204">client_id</text>
+              <text class="ent-col" x="393" y="219">address</text>
+              <rect class="ent-box" x="670" y="150" width="230" height="92" rx="10"/>
+              <text class="ent-name" x="682" y="170">order_items</text>
+              <text class="ent-key" x="682" y="189">PK</text>
+              <text class="ent-col" x="708" y="189">order_item_id</text>
+              <text class="ent-fk" x="682" y="204">FK</text>
+              <text class="ent-col" x="708" y="204">order_no</text>
+              <text class="ent-fk" x="682" y="219">FK</text>
+              <text class="ent-col" x="708" y="219">product_id</text>
+              <text class="ent-col" x="708" y="234">quantity</text>
+              <rect class="ent-box" x="670" y="280" width="230" height="77" rx="10"/>
+              <text class="ent-name" x="682" y="300">products</text>
+              <text class="ent-key" x="682" y="319">PK</text>
+              <text class="ent-col" x="708" y="319">product_id</text>
+              <text class="ent-col" x="708" y="334">product_name</text>
+              <text class="ent-col" x="708" y="349">product_price</text>
+            </svg>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица client_phones</b> — 4НФ; C1 — Иванов Иван, C2 — Сидорова Анна</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>client_phone_id</th><th>client_id</th><th>phone</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>C1</td><td>+7 900 100-10-10</td></tr>
+              <tr><td>2</td><td>C1</td><td>+7 900 100-10-11</td></tr>
+              <tr><td>3</td><td>C2</td><td>+7 900 200-20-20</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="tbl">
+        <figcaption><b>Таблица client_addresses</b> — 4НФ; C1 — Иванов Иван, C2 — Сидорова Анна</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>client_address_id</th><th>client_id</th><th>address</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>C1</td><td>ул. Ленина, 1</td></tr>
+              <tr><td>2</td><td>C1</td><td>ул. Мира, 5</td></tr>
+              <tr><td>3</td><td>C2</td><td>ул. Мира, 5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p class="purpose">Теперь у клиента C1 (Иванов Иван) в <code>client_phones</code> две строки — по одной на телефон +7 900 100-10-10 и +7 900 100-10-11, а в <code>client_addresses</code> — две строки, по одной на адрес «ул. Ленина, 1» и «ул. Мира, 5». Третий телефон — одна строка в <code>client_phones</code>, а не две. Адрес без телефона тоже записывается одной строкой и не тянет за собой телефоны.</p>
+
+      <figure class="code">
+        <figcaption><span class="lang">SQL</span> · таблицы после шага 4НФ</figcaption>
+        <pre><code><span class="kw">CREATE TABLE</span> client_phones (
+    client_phone_id <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    client_id       <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    phone           <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (client_phone_id),
+    <span class="kw">UNIQUE</span> (client_id, phone),
+    <span class="kw">FOREIGN KEY</span> (client_id) <span class="kw">REFERENCES</span> clients (client_id)
+);
+
+<span class="kw">CREATE TABLE</span> client_addresses (
+    client_address_id <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    client_id         <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    address           <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (client_address_id),
+    <span class="kw">UNIQUE</span> (client_id, address),
+    <span class="kw">FOREIGN KEY</span> (client_id) <span class="kw">REFERENCES</span> clients (client_id)
+);</code></pre>
+      </figure>
+
+      <p class="check"><b>Как проверить.</b> Найдите в таблице два столбца, которые можно менять независимо друг от друга у одного ключа. Если значения одного перебираются вместе со всеми значениями другого (как у клиента C1 — Иванов Иван: 2 телефона × 2 адреса = 4 строки; в общем случае 3 × 2 = 6 строк) — это нарушение 4НФ, разделите таблицу на две.</p>
+    </section>
+
+    <!-- ============ 07 final ============ -->
+    <section class="obj" id="final">
+      <div class="obj-head">
+        <span class="num">07</span>
+        <h2>Итоговая схема</h2>
+      </div>
+
+      <p class="purpose">Было одно представление «заказ»; стало семь таблиц. Каждый факт теперь в одном месте: цена товара — в <code>products</code>, телефон менеджера — в <code>managers</code>, телефон клиента — в <code>client_phones</code>. Добавить телефон — одна строка в одну таблицу.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Таблица</th><th>Столбцы</th><th>Первичный ключ</th><th>Естественный ключ (UNIQUE)</th><th>Ссылается на</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>managers</td><td><code>manager_id</code>, <code>manager_name</code>, <code>manager_phone</code></td><td><code>manager_id</code></td><td>—</td><td>—</td></tr>
+            <tr><td>clients</td><td><code>client_id</code>, <code>client_name</code>, <code>manager_id</code></td><td><code>client_id</code></td><td>—</td><td><code>managers</code> (<code>manager_id</code>)</td></tr>
+            <tr><td>client_phones</td><td><code>client_phone_id</code>, <code>client_id</code>, <code>phone</code></td><td><code>client_phone_id</code></td><td><code>client_id</code>, <code>phone</code></td><td><code>clients</code> (<code>client_id</code>)</td></tr>
+            <tr><td>client_addresses</td><td><code>client_address_id</code>, <code>client_id</code>, <code>address</code></td><td><code>client_address_id</code></td><td><code>client_id</code>, <code>address</code></td><td><code>clients</code> (<code>client_id</code>)</td></tr>
+            <tr><td>orders</td><td><code>order_no</code>, <code>order_date</code>, <code>client_id</code></td><td><code>order_no</code></td><td>—</td><td><code>clients</code> (<code>client_id</code>)</td></tr>
+            <tr><td>products</td><td><code>product_id</code>, <code>product_name</code>, <code>product_price</code></td><td><code>product_id</code></td><td>—</td><td>—</td></tr>
+            <tr><td>order_items</td><td><code>order_item_id</code>, <code>order_no</code>, <code>product_id</code>, <code>quantity</code></td><td><code>order_item_id</code></td><td><code>order_no</code>, <code>product_id</code></td><td><code>orders</code> (<code>order_no</code>), <code>products</code> (<code>product_id</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="schema">
+        <svg viewBox="0 0 940 390" role="img" aria-labelledby="schema-title schema-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="schema-title">Связи итоговых таблиц</title>
+          <desc id="schema-desc">Связи «один ко многим»: один менеджер ведёт много клиентов, один клиент делает много заказов, у клиента много телефонов и адресов, один заказ состоит из многих позиций, один товар входит во многие позиции.</desc>
+          <defs>
+            <marker id="one-final" viewBox="0 0 12 20" refX="0" refY="10" markerWidth="12" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M 2 2 V 18" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+            </marker>
+            <marker id="many-final" viewBox="0 0 16 20" refX="16" refY="10" markerWidth="16" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M 2 10 L 16 3 M 2 10 L 16 10 M 2 10 L 16 17" fill="none" stroke="#8a97a1" stroke-width="1.5" stroke-linecap="round"/>
+            </marker>
+          </defs>
+
+          <path class="rel" d="M 272 58 H 352" marker-start="url(#one-final)" marker-end="url(#many-final)"/>
+          <path class="rel" d="M 587 58 H 667" marker-start="url(#one-final)" marker-end="url(#many-final)"/>
+          <path class="rel" d="M 785 99 V 147" marker-start="url(#one-final)" marker-end="url(#many-final)"/>
+          <path class="rel" d="M 390 99 C 390 128, 155 120, 155 147" marker-start="url(#one-final)" marker-end="url(#many-final)"/>
+          <path class="rel" d="M 470 99 V 147" marker-start="url(#one-final)" marker-end="url(#many-final)"/>
+          <path class="rel" d="M 785 280 V 245" marker-start="url(#one-final)" marker-end="url(#many-final)"/>
+
+          <rect class="ent-box" x="40" y="20" width="230" height="77" rx="10"/>
+          <text class="ent-name" x="52" y="40">managers</text>
+          <text class="ent-key" x="52" y="59">PK</text>
+          <text class="ent-col" x="78" y="59">manager_id</text>
+          <text class="ent-col" x="78" y="74">manager_name</text>
+          <text class="ent-col" x="78" y="89">manager_phone</text>
+
+          <rect class="ent-box" x="355" y="20" width="230" height="77" rx="10"/>
+          <text class="ent-name" x="367" y="40">clients</text>
+          <text class="ent-key" x="367" y="59">PK</text>
+          <text class="ent-col" x="393" y="59">client_id</text>
+          <text class="ent-col" x="393" y="74">client_name</text>
+          <text class="ent-fk" x="367" y="89">FK</text>
+          <text class="ent-col" x="393" y="89">manager_id</text>
+
+          <rect class="ent-box" x="670" y="20" width="230" height="77" rx="10"/>
+          <text class="ent-name" x="682" y="40">orders</text>
+          <text class="ent-key" x="682" y="59">PK</text>
+          <text class="ent-col" x="708" y="59">order_no</text>
+          <text class="ent-col" x="708" y="74">order_date</text>
+          <text class="ent-fk" x="682" y="89">FK</text>
+          <text class="ent-col" x="708" y="89">client_id</text>
+
+          <rect class="ent-box" x="40" y="150" width="230" height="77" rx="10"/>
+          <text class="ent-name" x="52" y="170">client_phones</text>
+          <text class="ent-key" x="52" y="189">PK</text>
+          <text class="ent-col" x="78" y="189">client_phone_id</text>
+          <text class="ent-fk" x="52" y="204">FK</text>
+          <text class="ent-col" x="78" y="204">client_id</text>
+          <text class="ent-col" x="78" y="219">phone</text>
+
+          <rect class="ent-box" x="355" y="150" width="230" height="77" rx="10"/>
+          <text class="ent-name" x="367" y="170">client_addresses</text>
+          <text class="ent-key" x="367" y="189">PK</text>
+          <text class="ent-col" x="393" y="189">client_address_id</text>
+          <text class="ent-fk" x="367" y="204">FK</text>
+          <text class="ent-col" x="393" y="204">client_id</text>
+          <text class="ent-col" x="393" y="219">address</text>
+
+          <rect class="ent-box" x="670" y="150" width="230" height="92" rx="10"/>
+          <text class="ent-name" x="682" y="170">order_items</text>
+          <text class="ent-key" x="682" y="189">PK</text>
+          <text class="ent-col" x="708" y="189">order_item_id</text>
+          <text class="ent-fk" x="682" y="204">FK</text>
+          <text class="ent-col" x="708" y="204">order_no</text>
+          <text class="ent-fk" x="682" y="219">FK</text>
+          <text class="ent-col" x="708" y="219">product_id</text>
+          <text class="ent-col" x="708" y="234">quantity</text>
+
+          <rect class="ent-box" x="670" y="280" width="230" height="77" rx="10"/>
+          <text class="ent-name" x="682" y="300">products</text>
+          <text class="ent-key" x="682" y="319">PK</text>
+          <text class="ent-col" x="708" y="319">product_id</text>
+          <text class="ent-col" x="708" y="334">product_name</text>
+          <text class="ent-col" x="708" y="349">product_price</text>
+        </svg>
+        <figcaption>Схема связей после 4НФ. Связь «один ко многим» показана вороньей лапкой: засечка — у «одного», «воронья лапка» — у «многих». Например, один менеджер ведёт много клиентов (засечка у managers, лапка у clients), один клиент делает много заказов.</figcaption>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span class="lang">SQL</span> · итоговая схема целиком</figcaption>
+        <pre><code><span class="kw">CREATE TABLE</span> managers (
+    manager_id    <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    manager_name  <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    manager_phone <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (manager_id)
+);
+
+<span class="kw">CREATE TABLE</span> clients (
+    client_id   <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    client_name <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    manager_id  <span class="ty">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (client_id),
+    <span class="kw">FOREIGN KEY</span> (manager_id) <span class="kw">REFERENCES</span> managers (manager_id)
+);
+
+<span class="kw">CREATE TABLE</span> client_phones (
+    client_phone_id <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    client_id       <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    phone           <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (client_phone_id),
+    <span class="kw">UNIQUE</span> (client_id, phone),
+    <span class="kw">FOREIGN KEY</span> (client_id) <span class="kw">REFERENCES</span> clients (client_id)
+);
+
+<span class="kw">CREATE TABLE</span> client_addresses (
+    client_address_id <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    client_id         <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    address           <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (client_address_id),
+    <span class="kw">UNIQUE</span> (client_id, address),
+    <span class="kw">FOREIGN KEY</span> (client_id) <span class="kw">REFERENCES</span> clients (client_id)
+);
+
+<span class="kw">CREATE TABLE</span> orders (
+    order_no   <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    order_date <span class="ty">DATE</span>    <span class="kw">NOT NULL</span>,
+    client_id  <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (order_no),
+    <span class="kw">FOREIGN KEY</span> (client_id) <span class="kw">REFERENCES</span> clients (client_id)
+);
+
+<span class="kw">CREATE TABLE</span> products (
+    product_id    <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    product_name  <span class="ty">TEXT</span>          <span class="kw">NOT NULL</span>,
+    product_price <span class="ty">NUMERIC</span>(12, 2) <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (product_id)
+);
+
+<span class="kw">CREATE TABLE</span> order_items (
+    order_item_id <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    order_no      <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    product_id    <span class="ty">TEXT</span>    <span class="kw">NOT NULL</span>,
+    quantity      <span class="ty">INTEGER</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (order_item_id),
+    <span class="kw">UNIQUE</span> (order_no, product_id),
+    <span class="kw">FOREIGN KEY</span> (order_no) <span class="kw">REFERENCES</span> orders (order_no),
+    <span class="kw">FOREIGN KEY</span> (product_id) <span class="kw">REFERENCES</span> products (product_id)
+);</code></pre>
+      </figure>
+
+      <p class="note"><b>Что изменилось.</b> Аномалия обновления ушла: цена товара живёт в одной строке <code>products</code>. Аномалия вставки тоже: новый товар, новый клиент, новый телефон — отдельные строки, без фиктивного заказа. Удаление заказа больше не стирает клиента и его контакты. Сумма заказа не хранится — она считается из <code>products.product_price</code> и <code>order_items.quantity</code>.</p>
+    </section>
+
+    <!-- ============ 08 mistakes ============ -->
+    <section class="obj" id="mistakes">
+      <div class="obj-head">
+        <span class="num">08</span>
+        <h2>Частые ошибки</h2>
+      </div>
+
+      <ul class="myths">
+        <li><b>«Чем больше таблиц, тем нормальнее».</b> Нормализация убирает зависимости, а не гонится за числом таблиц. Если нет частичных, транзитивных и многозначных зависимостей — дробить дальше нечего.</li>
+        <li><b>«1НФ — это только про запятые в ячейке».</b> Составное значение нарушает атомарность так же: «Петров Пётр, +7 900 300-30-30» в одной ячейке — это уже два значения.</li>
+        <li><b>«3НФ — это когда одинаковых значений нет».</b> Совпадение значений — не проблема: у двух заказов может быть одна дата. Проблема — зависимость, когда за одним значением закреплён другой факт и менять его нужно в одном месте.</li>
+        <li><b>«4НФ нужна всегда».</b> Нет: только когда у сущности есть два независимых списка. В обычном приложении таблица чаще всего заканчивается на 3НФ (и BCNF).</li>
+        <li><b>«Нормализация и скорость — враги».</b> Читать из семи таблиц дороже, чем из одной, но в реальных запросах это решают индексы и соединения. Денормализуют осознанно и после замера: дублирующий столбец добавляют, когда чтение стало узким местом, и тогда явно следят за его актуальностью.</li>
+        <li><b>«Списки можно хранить в JSON-поле».</b> JSON — не таблица: пока список только читают целиком, это допустимо; как только отдельный телефон ищут или обновляют, его место в таблице <code>client_phones</code>.</li>
+      </ul>
+    </section>
+
+    <!-- ============ 09 review ============ -->
+    <section class="obj" id="review">
+      <div class="obj-head">
+        <span class="num">09</span>
+        <h2>Фокус на ревью</h2>
+      </div>
+
+      <ul class="checklist">
+        <li><b>1НФ</b> — в каждой ячейке одно значение; нет <code>product_1</code>, <code>product_2</code> и списков через запятую; у таблицы есть первичный ключ.</li>
+        <li><b>2НФ</b> — нет частичных зависимостей: неключевой столбец не определяется частью ключа-кандидата (первичного или уникального составного); при одном простом ключе проверка не нужна.</li>
+        <li><b>3НФ</b> — нет цепочек «ключ → неключевой столбец → неключевой столбец»; справочники (клиенты, менеджеры, товары) вынесены в свои таблицы.</li>
+        <li><b>4НФ</b> — нет таблицы, где у одного ключа два независимых списка; такая таблица делится на две, по одной на список.</li>
+        <li><b>Данные</b> — каждый факт хранится в одном месте; если факт всё же продублирован для скорости, это осознанное решение с объяснением и способом поддержки.</li>
+        <li><b>Ключи и связи</b> — у каждой таблицы есть первичный ключ; связи поддержаны внешними ключами; вычислимые значения (сумма заказа) не хранятся, если их легко посчитать.</li>
+      </ul>
+
+      <footer>
+        <p>Базы данных · Моя формализация. Раздел «Нормализация БД». Примеры на SQL; правила от конкретной СУБД не зависят.</p>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var sections = links
+    .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+    .filter(Boolean);
+
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+
+  var setActive = function (id) {
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  };
+
+  var observer = new IntersectionObserver(function (entries) {
+    var visible = entries
+      .filter(function (e) { return e.isIntersecting; })
+      .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+    if (visible.length) setActive(visible[0].target.id);
+  }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function (s) { observer.observe(s); });
+})();
+</script>
+</body>
+</html>
