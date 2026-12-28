@@ -24,12 +24,12 @@
 	Dto
 	Args
 	View
-	Fields - обычные поля для хранения значений.
+	Fields - обычные поля для хранения значений (record без поведения и инвариантов). Тип объекта один, слой определяется потребителем: в Domain — данные Entity (EntityDataOrder, EntityDbDataOrder), в Application — read-модели и проекции; в Infrastructure — только внутренняя ORM-строка адаптера Storage.
 	
 Дополнение к описанию ключевых объектов:
 	UseCase дополнение: UseCase перестаёт быть сценарием. UseCase в чистой архитектуре — это завершённый бизнес-сценарий с понятным входом и выходом. Если он «что-то поправил в Entity и вернул её же», а результат осмыслен только в связке с соседями — это уже не сценарий, а шаг. Смысловая единица размазалась.
 	Entity дополнение: каждая Entity должна содержать флаг валидного состояния, чтобы в других участках кода можно было анализировать ошибки и так же исключать работу с невалидным объектом.
-	Entity дополнение: все свойства Entity помещаются в Record, свойства что получаем из БД помещаются в отдельный Record и лежат внутри основного. Например: Data.DbData.
+	Entity дополнение: все свойства Entity помещаются в Record (по типу — Fields), свойства что получаем из БД помещаются в отдельный Record (тоже Fields) и лежат внутри основного. Например: Data.DbData.
 
 Примечание по объектам и их реализации (для понимания ИИ как предполагается писать код):
 	Use Case - никаких внутри foreach конструкций и обработки данных. Все делегируется другим классам. Читаемость UseCase должна быть линейной и на основе глаголов "что сделать".
@@ -60,7 +60,7 @@
 
 Именование (префикс объекта — в начале имени):
 	UseCase — Use Case: класс UseCaseCreateOrder, интерфейс ICreateOrder
-	Entity — Entity: класс EntityOrder, интерфейса нет; данные — EntityDataOrder, поля из БД — EntityDbDataOrder
+	Entity — Entity: класс EntityOrder, интерфейса нет; данные — EntityDataOrder (Fields в Domain), поля из БД — EntityDbDataOrder (тоже Fields)
 	Storage — класс StorageOrder, интерфейс IStorageOrder
 	ValObj — ValueObject: ValObjMoney, ValObjOrderIssue; интерфейс не используется
 	Service — Domain Service: класс ServiceDiscountCalculator, интерфейс IDiscountCalculator
@@ -69,12 +69,15 @@
 	Input / Output — внешние Dto по направлению: InputCreateOrder, OutputOrder
 	Arg — Args: ArgCreateOrder, ArgCreateOrderLine
 	View — View: ViewOrder, ViewOrderLine
-	Fields — Fields: FieldsOrderRow; интерфейса нет
+	Fields — Fields: FieldsOrderRow; интерфейса нет. В Domain экземпляры Fields именуются по потребителю: EntityDataOrder, EntityDbDataOrder.
 	Интерфейсы — только I и бизнес-действие, без префикса объекта: ICreateOrder, IDiscountCalculator, IStorageOrder, IPolicy (не IUseCaseCreateOrder).
 	Идентификаторы и перечисления (OrderId, OrderStatus, CustomerSegment, Quantity) префикса не получают — это части домена, а не объекты из списка.
 
 Правило по Storage:
 	Storage не собирает Entity и не возвращает её: порт отдаёт данные — EntityDataOrder или EntityDbDataOrder. Сборка сущности (проверки, восстановление инвариантов) — в Factory или Use Case. Иначе логика создания бизнес-сущности переезжает в хранилище и в разных местах получается по-разному. Сохраняется тоже состояние: Add(order.Snapshot()).
+
+Правило по Fields:
+	Fields — тип объекта «обычные поля для хранения значений» (record без поведения и инвариантов). Слой определяется потребителем: в Domain — данные Entity (EntityDataOrder, EntityDbDataOrder для EntityOrder), в Application — read-модели и проекции (FieldsOrderRow), в Infrastructure — только внутренняя ORM-строка адаптера Storage, наружу не выходит. EntityDataOrder и EntityDbDataOrder — не отдельный ключевой объект, а Fields в домене с именем по бизнес-сущности-потребителю.
 
 Domain Service в примере читает два агрегата: EntityDataOrder и EntityDataCustomer (скидка зависит от состава заказа и сегмента клиента). Сервис, который только делегирует одной политике по одному агрегату, — это не Domain Service.
 

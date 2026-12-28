@@ -230,9 +230,9 @@
       <p><b>Две группы.</b> <b>Важные объекты</b> — <b>Use Case</b>, <b>Entity</b> и <b>Storage</b>: по ним строятся основные диаграммы — варианты использования, модель классов и набросок хранения таблиц. <b>Вспомогательные объекты</b> — остальные: они обычно появляются по обстоятельствам и не обязаны быть в каждой задаче.</p>
       <p>Для каждого объекта зафиксированы пять вещей: название, назначение, предполагаемые диаграммы, расположение по слоям и пример кода. Примеры подчинены определениям: если объект назван правилом нескольких агрегатов, в коде он читает несколько агрегатов, а не один.</p>
       <ul class="bound">
-        <li><b>Домен</b><span>Entity, ValueObject, Domain Service, Policy — правила и инварианты.</span></li>
-        <li><b>Приложение</b><span>Use Case, Args, View и порты Storage — сценарий и его контракты.</span></li>
-        <li><b>Периферия</b><span>Dto, ParametersObject, Fields, реализации Storage — передача, хранение, доступ к данным без правил.</span></li>
+        <li><b>Домен</b><span>Entity, его <code>Fields</code>-данные, ValueObject, Domain Service, Policy — правила, инварианты и данные сущности.</span></li>
+        <li><b>Приложение</b><span>Use Case, Args, View, <code>Fields</code>-модели чтения и порты Storage — сценарий, контракты и данные для чтения.</span></li>
+        <li><b>Периферия</b><span>Dto, ParametersObject, реализации Storage — передача, хранение, доступ к данным без правил.</span></li>
         <li><b>Граница</b><span>Наружу уходят только Args, View и Dto. Entity публичным контрактом не является.</span></li>
       </ul>
             <p class="note"><b>Сквозной кейс.</b> Все примеры — части одной реализации: оформление заказа в интернет-магазине. Клиент выбирает товары (<code>EntityOrderLine</code>), суммы считаются в <code>ValObjMoney</code>, скидку определяет <code>Policy</code>, расчёт делает <code>ServiceDiscountCalculator</code>, заказ сохраняется через <code>IStorageOrder</code>, потребитель получает <code>ViewOrder</code>. Общие типы примеров: <code>OrderId</code>, <code>CustomerId</code>, <code>EntityOrderLine</code>, <code>Quantity</code>, <code>OrderStatus</code>, <code>Currency</code>, <code>CustomerSegment</code> и <code>EntityCustomer</code> с полями <code>Id</code>, <code>DisplayName</code>, <code>Segment</code>.</p>
@@ -257,7 +257,7 @@
           <tbody>
             <tr><td>Use Case</td><td><code>UseCase</code></td><td><code>ICreateOrder</code></td><td><code>UseCaseCreateOrder</code></td></tr>
             <tr><td>Entity</td><td><code>Entity</code></td><td>—</td><td><code>EntityOrder</code></td></tr>
-            <tr><td>Данные Entity</td><td><code>EntityData</code> / <code>EntityDbData</code></td><td>—</td><td><code>EntityDataOrder</code>, <code>EntityDbDataOrder</code></td></tr>
+            <tr><td>Fields (данные Entity)</td><td><code>EntityData</code> / <code>EntityDbData</code></td><td>—</td><td><code>EntityDataOrder</code>, <code>EntityDbDataOrder</code></td></tr>
             <tr><td>Storage</td><td><code>Storage</code></td><td><code>IStorageOrder</code></td><td><code>StorageOrder</code></td></tr>
             <tr><td>ValueObject</td><td><code>ValObj</code></td><td>—</td><td><code>ValObjMoney</code>, <code>ValObjOrderIssue</code></td></tr>
             <tr><td>Domain Service</td><td><code>Service</code></td><td><code>IDiscountCalculator</code></td><td><code>ServiceDiscountCalculator</code></td></tr>
@@ -377,8 +377,8 @@
       <div class="rules">
         <h3>Правила</h3>
         <ul>
-          <li><b>все свойства Entity помещаются в <code>record</code></b> (<code>EntityDataOrder</code>) — без поведения и без проверок; Entity — тонкая обёртка над ним: правила, переходы статусов, защита инвариантов;</li>
-          <li><b>свойства, которые приходят из БД, — отдельным <code>record</code> внутри основного</b> (<code>EntityDataOrder.DbData</code>): маппинг из БД и прикладные поля не перемешиваются;</li>
+          <li><b>все свойства Entity помещаются в <code>record</code></b> (<code>EntityDataOrder</code>) — по типу это <code>Fields</code>, доменная запись полей без поведения и проверок; Entity — тонкая обёртка над ним: правила, переходы статусов, защита инвариантов;</li>
+          <li><b>свойства, которые приходят из БД, — отдельным <code>record</code> внутри основного</b> (<code>EntityDataOrder.DbData</code>, тип <code>EntityDbDataOrder</code>) — тоже <code>Fields</code>: маппинг из БД и прикладные поля не перемешиваются;</li>
           <li>record неизменяем (<code>init</code>), поэтому его можно спокойно отдавать наружу и маппить напрямую из БД и тестов — без конструкторов на десять параметров и «мешанины свойств»;</li>
           <li><b>никаких публичных свойств-прослоек</b> (<code>public OrderId Id =&gt; _data.DbData.Id</code>): Entity не выходит наружу, дублировать данные незачем;</li>
           <li>состояние заменяется целиком (<code>with</code>), поэтому частично обновлённым оно не бывает; для мапперов — <code>Snapshot()</code>;</li>
@@ -896,17 +896,17 @@
       <div class="obj-head">
         <span class="num">11</span>
         <h2>Fields</h2>
-        <span class="layer">Infrastructure</span>
+        <span class="layer">Domain / Application</span>
       </div>
-      <p class="purpose"><b>Назначение.</b> Обычные поля для хранения значений: простой носитель состояния без поведения и инвариантов. Нужен, когда данные надо прочитать, сохранить или выгрузить, но тащить сущность в этот контекст нельзя (ORM-модель строки, проекция для отчёта, строка импорта/экспорта, снапшот). Появилась логика внутри — это уже Entity или VO.</p>
+      <p class="purpose"><b>Назначение.</b> Обычные поля для хранения значений: простой носитель состояния без поведения и инвариантов. Тип объекта один, а слой определяется потребителем: в <b>Domain</b> это данные сущности — <code>EntityDataOrder</code> и <code>EntityDbDataOrder</code> для <code>EntityOrder</code>; в <b>Application</b> — read-модели и проекции вроде <code>FieldsOrderRow</code>. Внутренняя ORM-строка в <code>Infrastructure</code> остаётся деталью адаптера <code>Storage</code> и наружу не выходит. Появилась логика внутри — это уже Entity или VO.</p>
 
       <dl class="meta">
         <div><dt>Диаграммы</dt><dd>Диаграммы не строятся. Если полей много, достаточно таблицы: поле, тип и откуда приходит значение.</dd></div>
-        <div><dt>Слой</dt><dd><code>Infrastructure/&lt;Контекст&gt;/</code></dd></div>
+        <div><dt>Слой</dt><dd>по потребителю: <code>Domain/&lt;Контекст&gt;/</code> — данные Entity (<code>EntityDataOrder</code>, <code>EntityDbDataOrder</code>); <code>Application/&lt;Контекст&gt;/</code> — read-модели и проекции. В <code>Infrastructure</code> — только внутренняя ORM-строка адаптера <code>Storage</code></dd></div>
       </dl>
 
       <figure class="code">
-        <figcaption><span class="lang">C#</span> FieldsOrderRow.cs</figcaption>
+        <figcaption><span class="lang">C#</span> FieldsOrderRow.cs — Fields в Application: read-модель</figcaption>
 <pre><code><span class="kw">public sealed class</span> <span class="ty">FieldsOrderRow</span>
 {
     <span class="kw">public</span> <span class="ty">Guid</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
@@ -918,7 +918,7 @@
 }</code></pre>
       </figure>
 
-      <p class="note"><b>Основное назначение:</b> Fields можно читать из БД напрямую (проекция), минуя домен. Маппинг <code>Fields → EntityDataOrder.DbData</code> — одна функция без конструкторов-монстров.</p>
+      <p class="note"><b>Где живёт Fields.</b> В <b>Domain</b> это данные сущности: <code>EntityDataOrder</code> хранит все свойства <code>EntityOrder</code>, <code>EntityDbDataOrder</code> — поля из БД; поведение и инварианты остаются в <code>EntityOrder</code>. В <b>Application</b> это read-модель или проекция: её можно читать через порт <code>Storage</code>, не поднимая сущность. Маппинг строки БД ↔ <code>EntityDbDataOrder</code> — одна функция без конструкторов-монстров; ORM-строка в <code>Infrastructure</code> наружу не выходит.</p>
     </section>
 
 
@@ -1033,7 +1033,7 @@
                     <tbody>
             <tr><td>Use Case</td><td>нет (один сценарий)</td><td>оркестрация</td><td>нет</td><td>приложение</td></tr>
             <tr><td>Entity</td><td>да</td><td>да</td><td>да, плюс флаг <code>IsValid</code></td><td>домен, наружу не выходит</td></tr>
-            <tr><td>Entity Data (record)</td><td>да (Id внутри)</td><td>нет</td><td>нет</td><td>домен, рядом с Entity; поля БД — во вложенном <code>DbData</code></td></tr>
+            <tr><td>Fields (данные Entity)</td><td>да (Id внутри)</td><td>нет</td><td>нет</td><td>домен, рядом с Entity; поля БД — во вложенном <code>DbData</code></td></tr>
             <tr><td>Storage (порт)</td><td>нет</td><td>контракт доступа к данным</td><td>нет</td><td>приложение; в домене не объявляется — Domain Service в хранилище не ходит</td></tr>
             <tr><td>Storage (реализация)</td><td>нет</td><td>доступ к данным</td><td>нет</td><td>инфраструктура</td></tr>
             <tr><td>ValueObject</td><td>нет</td><td>да (над значением)</td><td>да, при создании</td><td>домен</td></tr>
@@ -1043,7 +1043,7 @@
             <tr><td>Dto</td><td>нет</td><td>нет</td><td>нет; данные не доверенные — преобразование с валидацией</td><td>внешняя граница</td></tr>
             <tr><td>Args</td><td>нет</td><td>нет</td><td>формат и полнота на входе</td><td>вход Use Case</td></tr>
             <tr><td>View</td><td>нет</td><td>нет</td><td>нет; стабильный контракт для потребителя</td><td>выход компонента</td></tr>
-            <tr><td>Fields</td><td>нет</td><td>нет</td><td>нет</td><td>хранение и чтение</td></tr>
+            <tr><td>Fields</td><td>нет</td><td>нет</td><td>нет</td><td>по потребителю: Domain — данные Entity, Application — read-модели; Infrastructure — только внутренняя ORM-строка адаптера</td></tr>
           </tbody>
         </table>
       </div>
@@ -1062,7 +1062,8 @@
         <li><b>ValueObject</b> — immutable; все инварианты в фабрике; нет «полувалидных» конструкторов; заменяет примитив, а не оборачивает его ради красоты.</li>
         <li><b>Domain Service</b> — stateless, без Storage и транзакций; обслуживает правило, которое не принадлежит одной сущности (несколько агрегатов или внешняя политика).</li>
         <li><b>Policy</b> — числа и условия (порог, ставка, лимит) не зашиты в Domain Service, а приходят через интерфейс политики; новая ставка — новый класс или настройка, а не правка расчёта.</li>
-        <li><b>Dto / Args / View / ParametersObject / Fields</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте; Dto не доверяем: на входе явное преобразование с валидацией; View — это данные для соседнего компонента, а не форма: без разметки, подписей и форматирования под экран.</li>
+        <li><b>Fields</b> — обычный record полей без поведения; в Domain это данные Entity (<code>EntityDataOrder</code>, <code>EntityDbDataOrder</code>), в Application — read-модели; ORM-строка в <code>Infrastructure</code> не выходит из адаптера.</li>
+        <li><b>Dto / Args / View / ParametersObject</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте; Dto не доверяем: на входе явное преобразование с валидацией; View — это данные для соседнего компонента, а не форма: без разметки, подписей и форматирования под экран.</li>
         <li><b>Пути</b> — по смыслу: слой → контекст → сценарий. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>) нет.</li>
       </ul>
     </section>
