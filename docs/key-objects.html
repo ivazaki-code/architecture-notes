@@ -238,7 +238,7 @@
             <p class="note"><b>Сквозной кейс.</b> Все примеры — части одной реализации: оформление заказа в интернет-магазине. Клиент выбирает товары (<code>EntityOrderLine</code>), суммы считаются в <code>ValObjMoney</code>, скидку определяет <code>Policy</code>, расчёт делает <code>ServiceDiscountCalculator</code>, заказ сохраняется через <code>IStorageOrder</code>, потребитель получает <code>ViewOrder</code>. Общие типы примеров: <code>OrderId</code>, <code>CustomerId</code>, <code>EntityOrderLine</code>, <code>Quantity</code>, <code>OrderStatus</code>, <code>Currency</code>, <code>CustomerSegment</code> и <code>EntityCustomer</code> с полями <code>Id</code>, <code>DisplayName</code>, <code>Segment</code>.</p>
       <p class="note"><b>Имена — по префиксу объекта.</b> Тип объекта стоит в начале имени, бизнес-имя — вторым уровнем: так файлы одного типа собираются рядом. Полная таблица — в разделе <a href="#prefixes">«Префиксы имён»</a>.</p>
 
-      <p class="note"><b>Папки — по смыслу, а не по типу объекта.</b> Путь строится как слой → контекст → сценарий: <code>Domain/Orders/</code>, <code>Application/Orders/CreateOrder/</code>. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>) не заводим.</p>
+      <p class="note"><b>Папки — по смыслу, а не по типу объекта.</b> Путь строится как слой → контекст → сценарий: <code>Domain/Orders/</code>, <code>Application/Orders/CreateOrder/</code>. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>, <code>Models</code>) не заводим. Отдельного слоя <code>Contracts</code> по умолчанию нет: это локальная папка рядом с контроллером или проект для моделей, общих между решениями.</p>
     </section>
 
     <!-- ============ prefixes ============ -->
@@ -763,7 +763,7 @@
         <div><dt>Слой</dt><dd>рядом с тем, кто принимает: <code>Domain/&lt;Контекст&gt;/</code> или <code>Application/&lt;Контекст&gt;/</code></dd></div>
       </dl>
 
-      <p class="note"><b>Граница.</b> Не выходит за границу процесса — то есть задеплоенной единицы: микросервиса, если система разбита на сервисы, или приложения целиком в монолите. Между слоями и компонентами внутри процесса ходит свободно, в этом и смысл. В API, очередь и <code>Contracts</code> не попадает: там <code>Dto</code>, потому что переход границы означает сериализацию и версионирование, которых у этого объекта нет.</p>
+      <p class="note"><b>Граница.</b> Не выходит за границу процесса — то есть задеплоенной единицы: микросервиса, если система разбита на сервисы, или приложения целиком в монолите. Между слоями и компонентами внутри процесса ходит свободно, в этом и смысл. В API, очередь и общие контракты между решениями не попадает: там <code>Dto</code>, потому что переход границы означает сериализацию и версионирование, которых у этого объекта нет.</p>
 
       <figure class="code">
         <figcaption><span class="lang">C#</span> ParObjOrderSearch.cs</figcaption>
@@ -782,15 +782,17 @@
       <div class="obj-head">
         <span class="num">08</span>
         <h2>Dto</h2>
-        <span class="layer">Contracts</span>
+        <span class="layer">Рядом с контроллером</span>
       </div>
       <p class="purpose"><b>Назначение.</b> Плоская структура для передачи данных <b>через границу</b> (API, очередь, кэш, интеграция, другой процесс). Без поведения и инвариантов, сериализуемая. Внутри процесса между слоями предпочтительнее Args и View.</p>
+
+      <p class="note"><b>Где лежат Dto.</b> Рядом с контроллером или методом, которому принадлежат: папка действия (<code>Orders/CreateOrder/</code>) или локальная <code>Contracts/</code> рядом с контроллером. Отдельный проект <code>*.Contracts</code> — только для моделей, общих между решениями (sln), сервисами или внешними потребителями; отдельного слоя <code>Contracts</code> и общей папки <code>Models</code> по умолчанию нет.</p>
 
       <p class="note"><b>Префикс — направление.</b> Внешние модели получают префикс <code>Input</code> (что приходит извне) или <code>Output</code> (что уходит наружу): <code>InputCreateOrder</code>, <code>OutputOrder</code>. Префикс стоит в начале, поэтому в списке файлов все входящие модели собираются вместе, а по имени сразу видно направление потока.</p>
 
       <dl class="meta">
-        <div><dt>Диаграммы</dt><dd>Диаграмма классов контрактов: какие поля уходят наружу и как они вложены друг в друга. Для внешних потребителей — схема JSON или спецификация OpenAPI.</dd></div>
-        <div><dt>Слой</dt><dd><code>Contracts/&lt;Контекст&gt;/</code>; для интеграций — <code>Infrastructure/&lt;Контекст&gt;/&lt;Система&gt;/</code></dd></div>
+        <div><dt>Диаграммы</dt><dd>Диаграмма классов моделей: какие поля уходят наружу и как они вложены друг в друга. Для внешних потребителей — схема JSON или спецификация OpenAPI.</dd></div>
+        <div><dt>Слой</dt><dd>рядом с контроллером: <code>&lt;Контроллер&gt;/&lt;Метод&gt;/</code> или <code>&lt;Контроллер&gt;/Contracts/</code>; для интеграций — рядом с адаптером: <code>Infrastructure/&lt;Контекст&gt;/&lt;Система&gt;/</code>. Отдельный проект <code>*.Contracts</code> — только для моделей, общих между решениями, сервисами или внешними потребителями</dd></div>
       </dl>
 
       <figure class="code">
@@ -1040,7 +1042,7 @@
             <tr><td>Domain Service</td><td>нет</td><td>да</td><td>правила нескольких объектов</td><td>домен</td></tr>
             <tr><td>Policy</td><td>нет</td><td>да (условия и ставки)</td><td>нет</td><td>домен; реализация — домен или инфраструктура</td></tr>
             <tr><td>ParametersObject</td><td>нет</td><td>нет</td><td>нет</td><td>внутренний вызов, не выходит за границу процесса</td></tr>
-            <tr><td>Dto</td><td>нет</td><td>нет</td><td>нет; данные не доверенные — преобразование с валидацией</td><td>внешняя граница</td></tr>
+            <tr><td>Dto</td><td>нет</td><td>нет</td><td>нет; данные не доверенные — преобразование с валидацией</td><td>рядом с контроллером/адаптером; общий <code>*.Contracts</code> — между решениями</td></tr>
             <tr><td>Args</td><td>нет</td><td>нет</td><td>формат и полнота на входе</td><td>вход Use Case</td></tr>
             <tr><td>View</td><td>нет</td><td>нет</td><td>нет; стабильный контракт для потребителя</td><td>выход компонента</td></tr>
             <tr><td>Fields</td><td>нет</td><td>нет</td><td>нет</td><td>по потребителю: Domain — данные Entity, Application — read-модели; Infrastructure — только внутренняя ORM-строка адаптера</td></tr>
@@ -1063,8 +1065,8 @@
         <li><b>Domain Service</b> — stateless, без Storage и транзакций; обслуживает правило, которое не принадлежит одной сущности (несколько агрегатов или внешняя политика).</li>
         <li><b>Policy</b> — числа и условия (порог, ставка, лимит) не зашиты в Domain Service, а приходят через интерфейс политики; новая ставка — новый класс или настройка, а не правка расчёта.</li>
         <li><b>Fields</b> — обычный record полей без поведения; в Domain это данные Entity (<code>EntityDataOrder</code>, <code>EntityDbDataOrder</code>), в Application — read-модели; ORM-строка в <code>Infrastructure</code> не выходит из адаптера.</li>
-        <li><b>Dto / Args / View / ParametersObject</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте; Dto не доверяем: на входе явное преобразование с валидацией; View — это данные для соседнего компонента, а не форма: без разметки, подписей и форматирования под экран.</li>
-        <li><b>Пути</b> — по смыслу: слой → контекст → сценарий. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>) нет.</li>
+        <li><b>Dto / Args / View / ParametersObject</b> — без логики; появился <code>if</code> про бизнес — объект не на своём месте; Dto лежат рядом с контроллером или адаптером, а не в общей папке <code>Models</code>; Dto не доверяем: на входе явное преобразование с валидацией; View — это данные для соседнего компонента, а не форма: без разметки, подписей и форматирования под экран.</li>
+        <li><b>Пути</b> — по смыслу: слой → контекст → сценарий. Технических папок под тип объекта (<code>ValueObjects</code>, <code>Services</code>, <code>Queries</code>, <code>Interfaces</code>, <code>Enums</code>, <code>Models</code>) нет. Отдельного слоя <code>Contracts</code> по умолчанию нет: папка <code>Contracts</code> — рядом с контроллером, проект <code>*.Contracts</code> — только для общих моделей между решениями, сервисами или внешними потребителями.</li>
       </ul>
     </section>
 
