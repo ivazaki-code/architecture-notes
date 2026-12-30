@@ -79,6 +79,19 @@
   }
   .print-btn:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
   .print-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .print-btn[disabled]{opacity:.45;cursor:default}
+  .print-btn[disabled]:hover{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+  .stage{position:relative}
+  .stage-pick{position:absolute;top:14px;right:18px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);font:600 11px/1.2 var(--mono);letter-spacing:.03em;color:var(--muted);cursor:pointer;user-select:none}
+  .stage-pick:hover{border-color:var(--accent);color:var(--accent)}
+  .stage-pick input{margin:0;width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+  .stage-pick:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .stage.is-picked{border-left-color:var(--kaizen)}
+  .stage-head > div:nth-child(2){padding-right:104px}
+  @media (max-width:760px){
+    .stage-head > div:nth-child(2){padding-right:0}
+    .stage-pick{position:static;grid-column:1/-1;justify-self:start;margin-top:2px;order:3}
+  }
 
   /* generic section */
   section{scroll-margin-top:24px}
@@ -379,6 +392,17 @@
     .kaizen-band,.ret-line,.rules,.loop{break-inside:avoid}
     a{color:#000;text-decoration:none}
     footer{border-top:1pt solid #999}
+    .stage-pick{display:none}
+    .stage-head > div:nth-child(2){padding-right:0}
+    html[data-print="picked"] .masthead,
+    html[data-print="picked"] footer,
+    html[data-print="picked"] .toc{display:none}
+    html[data-print="picked"] section.block:not(.has-pick){display:none}
+    html[data-print="picked"] .sec-head,
+    html[data-print="picked"] .viewbar,
+    html[data-print="picked"] .view-hint{display:none}
+    html[data-print="picked"] .stage:not(.is-pick){display:none}
+    html[data-print="picked"] .stage.is-pick .cols{display:block}
   }
 </style>
 </head>
@@ -406,6 +430,7 @@
 <div class="wrap layout">
   <nav class="toc" aria-label="Содержание">
     <button class="print-btn" type="button" id="printBtn">Печать или PDF</button>
+    <button class="print-btn" type="button" id="printPickBtn" disabled>Печать выбранных (0)</button>
     <h2>Разделы</h2>
     <ol>
       <li><a href="#flow">Схема потока</a></li>
@@ -531,6 +556,7 @@
 
       <article class="stage" id="s0">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s0"><span>в печать</span></label>
           <div class="num">00</div>
           <div>
             <h2>Первичная встреча</h2>
@@ -647,6 +673,7 @@
       <!-- ЭТАП 1 -->
       <article class="stage" id="s1">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s1"><span>в печать</span></label>
           <div class="num">01</div>
           <div>
             <h2>Идея бизнес-заказчика</h2>
@@ -746,6 +773,7 @@
       <!-- ЭТАП 2 -->
       <article class="stage" id="s2">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s2"><span>в печать</span></label>
           <div class="num">02</div>
           <div>
             <h2>Формирование БТ и/или ФТТ</h2>
@@ -845,6 +873,7 @@
       <!-- ЭТАП 3 -->
       <article class="stage" id="s3">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s3"><span>в печать</span></label>
           <div class="num">03</div>
           <div>
             <h2>Проектирование и системный анализ</h2>
@@ -943,6 +972,7 @@
       <!-- ЭТАП 4 -->
       <article class="stage" id="s4">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s4"><span>в печать</span></label>
           <div class="num">04</div>
           <div>
             <h2>Разработка</h2>
@@ -1039,6 +1069,7 @@
       <!-- ЭТАП 5 -->
       <article class="stage" id="s5">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s5"><span>в печать</span></label>
           <div class="num">05</div>
           <div>
             <h2>Проверка качества (внутреннее тестирование)</h2>
@@ -1134,6 +1165,7 @@
       <!-- ЭТАП 6 -->
       <article class="stage" id="s6">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s6"><span>в печать</span></label>
           <div class="num">06</div>
           <div>
             <h2>Приёмочное тестирование</h2>
@@ -1226,6 +1258,7 @@
       <!-- ЭТАП 7 -->
       <article class="stage" id="s7">
         <div class="stage-head">
+          <label class="stage-pick" title="Отметить карточку для печати"><input type="checkbox" class="stage-pick-box" data-stage="s7"><span>в печать</span></label>
           <div class="num">07</div>
           <div>
             <h2>Развёртывание (публикация) для пользователей</h2>
@@ -1941,6 +1974,64 @@
   var printBtn = document.getElementById("printBtn");
   if (printBtn) {
     printBtn.addEventListener("click", function () { window.print(); });
+  }
+  var pickBoxes = Array.prototype.slice.call(document.querySelectorAll(".stage-pick-box"));
+  var pickKey = "methodologyPick";
+  var pickBtn = document.getElementById("printPickBtn");
+
+  function readPick() {
+    try {
+      var v = JSON.parse(localStorage.getItem(pickKey) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function savePick(ids) {
+    try { localStorage.setItem(pickKey, JSON.stringify(ids)); } catch (e) {}
+  }
+  function selectedStageIds() {
+    return pickBoxes.filter(function (b) { return b.checked; })
+      .map(function (b) { return b.getAttribute("data-stage"); });
+  }
+  function refreshPick() {
+    var n = selectedStageIds().length;
+    if (pickBtn) {
+      pickBtn.disabled = n === 0;
+      pickBtn.textContent = "Печать выбранных (" + n + ")";
+    }
+    pickBoxes.forEach(function (b) {
+      var card = b.closest(".stage");
+      if (card) { card.classList.toggle("is-picked", b.checked); }
+    });
+  }
+
+  var savedPick = readPick();
+  pickBoxes.forEach(function (b) {
+    b.checked = savedPick.indexOf(b.getAttribute("data-stage")) !== -1;
+    b.addEventListener("change", function () { savePick(selectedStageIds()); refreshPick(); });
+  });
+  refreshPick();
+
+  if (pickBtn) {
+    pickBtn.addEventListener("click", function () {
+      var ids = selectedStageIds();
+      if (!ids.length) { return; }
+      ids.forEach(function (id) {
+        var card = document.getElementById(id);
+        if (!card) { return; }
+        card.classList.add("is-pick");
+        var sec = card.closest("section.block");
+        if (sec) { sec.classList.add("has-pick"); }
+      });
+      document.documentElement.setAttribute("data-print", "picked");
+      window.print();
+      var cleanup = function () {
+        document.documentElement.removeAttribute("data-print");
+        Array.prototype.forEach.call(document.querySelectorAll(".is-pick"), function (el) { el.classList.remove("is-pick"); });
+        Array.prototype.forEach.call(document.querySelectorAll(".has-pick"), function (el) { el.classList.remove("has-pick"); });
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+    });
   }
 
   var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
